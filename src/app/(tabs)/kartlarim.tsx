@@ -77,7 +77,7 @@ export default function MyCardsScreen() {
         <Card style={{ backgroundColor: colors.text, borderColor: colors.text }}>
           <Label color={colors.onInk}>ARALIKLI TEKRAR</Label>
           <Heading color={colors.onInk}>{q.data.due.length ? `${q.data.due.length} kartın tekrar zamanı geldi` : 'Şimdilik tekrar edilecek kart yok'}</Heading>
-          <Body color={colors.onInk}>"Tekrar etmeliyim" dediğin kartlar hemen, "Biliyorum" dediklerin giderek uzayan aralıklarla burada belirir.</Body>
+          <Body color={colors.onInk}>“Tekrar etmeliyim” dediğin kartlar hemen, “Biliyorum” dediklerin giderek uzayan aralıklarla burada belirir.</Body>
           {q.data.due.length ? <Button title="Tekrara başla" variant="secondary" onPress={() => router.push(routes.study({ type: 'due' }))} /> : null}
         </Card>
         {q.data.mistakes ? (

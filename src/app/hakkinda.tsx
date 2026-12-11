@@ -27,7 +27,7 @@ export default function AboutScreen() {
         <Label>{`${meta.counts.flashcards} KART · ${meta.counts.questions} SORU`}</Label>
         <Body>
           Dil, gramer, genel kültür ve kişisel gelişim dersleri bu uygulama için yazılmıştır; tarih ve olgular yaygın kabul gören kaynaklardaki bilgilere
-          dayanır. Terim dersleri LEXICON'un iPhone ve Android sürümlerindeki {meta.deckTerms} terimlik destelerden otomatik oluşturulur; terim testlerindeki
+          dayanır. Terim dersleri LEXICON’un iPhone ve Android sürümlerindeki {meta.deckTerms} terimlik destelerden otomatik oluşturulur; terim testlerindeki
           yanlış seçenekler aynı desteden rastgele seçilir.
         </Body>
         <Body>Bir hata görürsen içerik dosyalarında (content-src) düzeltip içeriği yeniden üretebilirsin.</Body>
@@ -36,8 +36,8 @@ export default function AboutScreen() {
       <SectionHeader title="Yöntem" />
       <Card>
         <Body>
-          Kart tekrarları basit bir kutu (Leitner) sistemiyle planlanır: "Biliyorum" dediğin kartın tekrar aralığı 1, 3, 7, 14, 30 ve 60 güne doğru uzar;
-          "Tekrar etmeliyim" dediğin kart hemen tekrar listesine döner.
+          Kart tekrarları basit bir kutu (Leitner) sistemiyle planlanır: “Biliyorum” dediğin kartın tekrar aralığı 1, 3, 7, 14, 30 ve 60 güne doğru uzar;
+          “Tekrar etmeliyim” dediğin kart hemen tekrar listesine döner.
         </Body>
       </Card>
     </Screen>

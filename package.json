@@ -18,6 +18,8 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
@@ -29,7 +31,9 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "test": "node --no-warnings --import tsx --test tests/*.test.ts",
     "content": "node scripts/build-content.mjs",
-    "content:check": "node scripts/build-content.mjs --check"
+    "content:check": "node scripts/build-content.mjs --check",
+    "lint": "expo lint",
+    "check": "npm run content:check && npm run typecheck && npm run lint && npm test"
   },
   "private": true
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Flashcard } from '@/types/content';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -8,17 +8,14 @@ import { Label } from './Typography';
 /**
  * Dokununca dönen kart. Ön yüz: terim (+ telaffuz). Arka yüz: anlam, açıklama, örnek.
  * Yalnızca React Native Animated kullanır (ek paket yok).
+ * Her yeni kart için `key={card.id}` ile yeniden oluşturulmalıdır (ön yüzden başlar).
  */
 export function FlipCard({ card, onFlip }: { card: Flashcard; onFlip?: (back: boolean) => void }) {
   const { colors } = useAppTheme();
   const [back, setBack] = useState(false);
-  const anim = useRef(new Animated.Value(0)).current;
-
-  // Yeni kart gelince ön yüze dön
-  useEffect(() => {
-    anim.setValue(0);
-    setBack(false);
-  }, [card.id, anim]);
+  const [anim] = useState(() => new Animated.Value(0));
+  const [front] = useState(() => anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }));
+  const [rear] = useState(() => anim.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] }));
 
   const flip = () => {
     const next = !back;
@@ -27,8 +24,6 @@ export function FlipCard({ card, onFlip }: { card: Flashcard; onFlip?: (back: bo
     Animated.spring(anim, { toValue: next ? 1 : 0, useNativeDriver: true, friction: 8, tension: 60 }).start();
   };
 
-  const front = anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
-  const rear = anim.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] });
   const face = [styles.face, { backgroundColor: colors.card, borderColor: colors.border }];
 
   return (

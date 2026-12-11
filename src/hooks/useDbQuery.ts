@@ -23,8 +23,10 @@ export function useDbQuery<T>(query: (db: Db) => Promise<T>, deps: unknown[]): Q
   const mounted = useRef(true);
   const ticket = useRef(0);
 
+  // Bağımlılıklar değer olarak karşılaştırılır (sorgu fonksiyonu her render'da yeniden oluşur)
+  const depsKey = JSON.stringify(deps);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const run = useCallback(() => query(db), [db, ...deps]);
+  const run = useCallback(() => query(db), [db, depsKey]);
 
   const reload = useCallback(async () => {
     const id = ++ticket.current;

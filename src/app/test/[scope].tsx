@@ -28,36 +28,42 @@ export default function QuizScreen() {
   const [chosen, setChosen] = useState<number | null>(null);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
   const [saving, setSaving] = useState(false);
-  const started = useRef(Date.now());
+  const started = useRef(0);
 
-  const load = async () => {
-    if (!scope) return;
-    try {
-      setError(null);
-      const qs = await buildQuiz(db, scope);
-      const name =
-        scope.type === 'lesson'
-          ? (await getLesson(db, scope.id))?.title
-          : scope.type === 'topic'
-            ? (await getTopic(db, scope.id))?.title
-            : scope.type === 'category'
-              ? (await getCategory(db, scope.id))?.title
-              : 'Yanlışlarımı tekrar et';
-      setTitle(name ?? 'Test');
-      setQuestions(qs);
-      setIndex(0);
-      setChosen(null);
-      setAnswers([]);
-      started.current = Date.now();
-    } catch (e) {
-      setError(e instanceof Error ? e : new Error(String(e)));
-    }
-  };
+  // "Tekrar dene" yeni bir yükleme başlatır
+  const [round, setRound] = useState(0);
+  const load = () => setRound((r) => r + 1);
 
   useEffect(() => {
-    void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raw]);
+    if (!scope) return;
+    let alive = true;
+    (async () => {
+      try {
+        const qs = await buildQuiz(db, scope);
+        const name =
+          scope.type === 'lesson'
+            ? (await getLesson(db, scope.id))?.title
+            : scope.type === 'topic'
+              ? (await getTopic(db, scope.id))?.title
+              : scope.type === 'category'
+                ? (await getCategory(db, scope.id))?.title
+                : 'Yanlışlarımı tekrar et';
+        if (!alive) return;
+        setError(null);
+        setTitle(name ?? 'Test');
+        setQuestions(qs);
+        setIndex(0);
+        setChosen(null);
+        setAnswers([]);
+        started.current = Date.now();
+      } catch (e) {
+        if (alive) setError(e instanceof Error ? e : new Error(String(e)));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [db, scope, round]);
 
   if (!scope) {
     return (

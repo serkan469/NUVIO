@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -39,37 +39,43 @@ export default function StudyScreen() {
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [finished, setFinished] = useState(false);
   const [lessonDone, setLessonDone] = useState(false);
-  const loadId = useRef(0);
-
-  const load = async () => {
-    if (!deck) return;
-    const id = ++loadId.current;
-    try {
-      setError(null);
-      const list = await getStudyCards(db, deck);
-      let start = 0;
-      if (deck.type === 'lesson') {
-        const [lesson, progress] = await Promise.all([getLesson(db, deck.id), getLessonProgress(db, deck.id)]);
-        setLessonTitle(lesson?.title ?? null);
-        setLessonDone(progress?.status === 'completed');
-        if (progress && progress.lastCardIndex > 0 && progress.lastCardIndex < list.length) start = progress.lastCardIndex;
-      }
-      const f = await getFavoriteIds(db, 'flashcard');
-      if (id !== loadId.current) return;
-      setCards(list);
-      setIndex(start);
-      setFavs(f);
-      setFinished(false);
-      setTally({ known: 0, again: 0 });
-    } catch (e) {
-      setError(e instanceof Error ? e : new Error(String(e)));
-    }
-  };
+  // "Baştan çalış" ve "Tekrar dene" yeni bir tur başlatır
+  const [round, setRound] = useState(0);
+  const load = () => setRound((r) => r + 1);
 
   useEffect(() => {
-    void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raw]);
+    if (!deck) return;
+    let alive = true;
+    (async () => {
+      try {
+        const list = await getStudyCards(db, deck);
+        let start = 0;
+        let title: string | null = null;
+        let done = false;
+        if (deck.type === 'lesson') {
+          const [lesson, progress] = await Promise.all([getLesson(db, deck.id), getLessonProgress(db, deck.id)]);
+          title = lesson?.title ?? null;
+          done = progress?.status === 'completed';
+          if (progress && progress.lastCardIndex > 0 && progress.lastCardIndex < list.length) start = progress.lastCardIndex;
+        }
+        const f = await getFavoriteIds(db, 'flashcard');
+        if (!alive) return;
+        setError(null);
+        setLessonTitle(title);
+        setLessonDone(done);
+        setCards(list);
+        setIndex(start);
+        setFavs(f);
+        setFinished(false);
+        setTally({ known: 0, again: 0 });
+      } catch (e) {
+        if (alive) setError(e instanceof Error ? e : new Error(String(e)));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [db, deck, round]);
 
   if (!deck) {
     return (
@@ -186,7 +192,7 @@ export default function StudyScreen() {
         <Label>{`✓ ${tally.known}  ↺ ${tally.again}`}</Label>
       </View>
       <ProgressBar value={index / cards.length} />
-      <FlipCard card={card} onFlip={setFlipped} />
+      <FlipCard key={card.id} card={card} onFlip={setFlipped} />
       {!flipped ? <Body style={styles.center}>Cevabı düşün, sonra kartı çevir.</Body> : null}
       <View style={styles.actions}>
         <Button title="Tekrar etmeliyim" variant="secondary" onPress={() => answer('again')} disabled={saving} hint="Kart kısa süre sonra tekrar sorulur" />
