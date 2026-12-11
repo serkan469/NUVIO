@@ -88,7 +88,7 @@ export default function MyCardsScreen() {
           </View>
           <Heading color="#FFFFFF">{q.data.due.length ? `${q.data.due.length} kartın tekrar zamanı geldi` : 'Şimdilik tekrar edilecek kart yok'}</Heading>
           <Body color="rgba(255,255,255,0.88)">“Tekrar etmeliyim” dediğin kartlar hemen, “Biliyorum” dediklerin giderek uzayan aralıklarla burada belirir.</Body>
-          {q.data.due.length ? <Button title="Tekrara başla" icon="play" variant="light" onPress={() => router.push(routes.study({ type: 'due' }))} /> : null}
+          {q.data.due.length ? <Button title="Tekrara başla" icon="play" variant="light" style={{ flexGrow: 0, alignSelf: 'flex-start' }} onPress={() => router.push(routes.study({ type: 'due' }))} /> : null}
         </View>
         {q.data.mistakes ? (
           <Card onPress={() => router.push(routes.quiz({ type: 'review' }))} accessibilityLabel="Yanlış yaptığın soruları tekrar çöz">

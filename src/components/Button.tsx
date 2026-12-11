@@ -58,5 +58,5 @@ export function Button({ title, onPress, variant = 'primary', disabled, busy, st
 const styles = StyleSheet.create({
   base: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 18, justifyContent: 'center', flexGrow: 1 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  text: { fontSize: 15, fontWeight: '700' },
+  text: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
 });

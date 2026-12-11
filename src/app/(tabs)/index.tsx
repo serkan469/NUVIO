@@ -147,6 +147,7 @@ export default function HomeScreen() {
               hint={hero.title}
               icon="chevron-forward"
               variant="light"
+              style={styles.heroBtnInner}
               onPress={() => router.push(routes.lesson(hero.id))}
             />
           </View>
@@ -331,7 +332,9 @@ const styles = StyleSheet.create({
   heroLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   heroTitle: { fontSize: 21, fontWeight: '800', marginRight: 64 },
   heroBar: { marginTop: 4, marginRight: 64 },
-  heroBtn: { marginTop: 10, alignSelf: 'flex-start' },
+  // Satır içinde ve büyümeyen düğme: iOS'ta düğmenin dikey olarak uzamasını önler
+  heroBtn: { marginTop: 10, flexDirection: 'row' },
+  heroBtnInner: { flexGrow: 0 },
   quickRow: { flexDirection: 'row', gap: 10 },
   quick: { flex: 1, alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 6 },
   quickIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
