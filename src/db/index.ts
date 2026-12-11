@@ -3,7 +3,7 @@ import { contentBundle } from '@/data';
 import { seedContent } from '@/services/seed';
 import { migrate } from './migrate';
 
-export const DB_NAME = 'lexicon.db';
+export const DB_NAME = 'nuvio.db';
 export type { Db } from './types';
 export { migrate } from './migrate';
 

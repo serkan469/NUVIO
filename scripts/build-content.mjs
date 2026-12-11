@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * İçerik derleyici: content-src/ (elle yazılan dersler + taksonomi) ile yerel uygulamaların
- * deste dosyalarını (../android/app/src/main/assets/decks) birleştirip src/data/*.json üretir.
+ * deste dosyalarını (content-src/decks; LEXICON native uygulamasındaki destelerin kopyası) birleştirip src/data/*.json üretir.
  *
  *   npm run content          → üret
  *   npm run content -- --check → yalnızca doğrula, dosya yazma (CI / test için)
@@ -24,7 +24,7 @@ import philosophy from '../content-src/lessons/philosophy.mjs';
 import { SOURCES } from '../content-src/sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DECKS_DIR = join(ROOT, '..', 'android', 'app', 'src', 'main', 'assets', 'decks');
+const DECKS_DIR = join(ROOT, 'content-src', 'decks');
 const OUT = join(ROOT, 'src', 'data');
 const CHECK_ONLY = process.argv.includes('--check');
 const LEVELS = ['beginner', 'intermediate', 'advanced'];

@@ -1,6 +1,11 @@
-# Nuvio (Expo) — genel amaçlı öğrenme uygulaması
+# Nuvio — kısa zamanları öğrenmeye dönüştüren mikro öğrenme uygulaması
 
-*Keşfet • Öğren • Geliş.* Eski adı LEXICON (Expo). Tasarım sistemi "Soft Purple": renkler, boşluklar ve yazı ölçüleri `src/theme/tokens.ts` dosyasında; ikonlar tek aile (Ionicons). Uygulama kimliği (`com.serkan469.lexicon.expo`) ve veritabanı dosyası (`lexicon.db`) kullanıcı verisi korunsun diye değişmedi.
+*Keşfet • Öğren • Geliş.*
+
+- Tasarım sistemi "Soft Purple": renkler, boşluklar ve yazı ölçüleri `src/theme/tokens.ts` dosyasında; ikonlar tek aile (Ionicons).
+- Uygulama kimliği: `com.serkan469.nuvio` (iOS ve Android).
+- Expo slug ve bağlantı şeması: `nuvio`.
+- Yerel veritabanı: `nuvio.db`.
 
 React Native + Expo SDK 58 + TypeScript + Expo Router + Expo SQLite. Hedef: iOS ve Android. Tamamen çevrimdışı çalışır; sunucu ya da hesap gerekmez.
 
@@ -35,7 +40,7 @@ scripts/build-content.mjs       → src/data/*.json (doğrulayarak üretir)
 scripts/export-tree.mjs         → docs/KATEGORI_AGACI.json
 ```
 
-- Terim dersleri LEXICON iPhone/Android destelerinden (`../android/app/src/main/assets/decks`, 1304 terim) 10'arlı gruplar halinde üretilir.
+- Terim dersleri `content-src/decks/` içindeki kelime destelerinden (1304 terim) 10'arlı gruplar halinde üretilir.
 - Terim sorularındaki çeldiriciler aynı desteden, tekrarlanabilir rastgelelikle seçilir.
 - Toplam içerik: 6 ana kategori (+1 arşiv), 29 görünür alt kategori (+7 arşivde), 234 ders (108 görünür ders), 1511 kart, 1454 soru.
 - **Hiçbir ders editör onaylı değildir.**
@@ -129,7 +134,8 @@ Web üzerinde uçtan uca gezinme testi için: `tests/e2e-web/README.md`.
 1. [Node.js LTS](https://nodejs.org) kur (22 veya üstü).
 2. PowerShell'de:
    ```powershell
-   cd lexicon-expo
+   git clone https://github.com/serkan469/nuvio.git
+   cd nuvio
    npm install
    npx expo start
    ```

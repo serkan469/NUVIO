@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ybs",
+  "title": "Bilgi Sistemleri",
+  "short": "YBS",
+  "badge": "MIS",
+  "file": "ybs",
+  "desc": "Sistem türleri, strateji, karar verme, iş süreçleri",
+  "count": 210
+ },
+ {
+  "id": "network",
+  "title": "Ağlar & İnternet",
+  "short": "Ağ",
+  "badge": "NETWORK",
+  "file": "network",
+  "desc": "OSI/TCP-IP, protokoller, cihazlar, kablosuz, bulut",
+  "count": 272
+ },
+ {
+  "id": "security",
+  "title": "Siber Güvenlik",
+  "short": "Güvenlik",
+  "badge": "SECURITY",
+  "file": "security",
+  "desc": "Tehditler, şifreleme, kimlik, hukuk ve etik",
+  "count": 74
+ },
+ {
+  "id": "data",
+  "title": "Veri & Yapay Zekâ",
+  "short": "Veri & AI",
+  "badge": "DATA",
+  "file": "data",
+  "desc": "Veritabanı, SQL, analitik, makine öğrenmesi",
+  "count": 150
+ },
+ {
+  "id": "software",
+  "title": "Yazılım",
+  "short": "Yazılım",
+  "badge": "SOFTWARE",
+  "file": "software",
+  "desc": "Programlama, web, test, DevOps, ekip dili",
+  "count": 204
+ },
+ {
+  "id": "hardware",
+  "title": "Donanım & Temel",
+  "short": "Donanım",
+  "badge": "HARDWARE",
+  "file": "hardware",
+  "desc": "Bilgisayar mimarisi, birimler, dosya biçimleri",
+  "count": 70
+ },
+ {
+  "id": "business",
+  "title": "İş Dünyası",
+  "short": "İş",
+  "badge": "BUSINESS",
+  "file": "business",
+  "desc": "Proje, finans, pazarlama, İK, ofis İngilizcesi",
+  "count": 229
+ },
+ {
+  "id": "medicine",
+  "title": "Tıp",
+  "short": "Tıp",
+  "badge": "MEDICINE",
+  "file": "medicine",
+  "desc": "Klinik, tedavi, beden ve hastane dili",
+  "count": 20
+ },
+ {
+  "id": "law",
+  "title": "Hukuk",
+  "short": "Hukuk",
+  "badge": "LAW",
+  "file": "law",
+  "desc": "Sözleşme, dava, mevzuat, fikrî mülkiyet",
+  "count": 17
+ },
+ {
+  "id": "philosophy",
+  "title": "Felsefe",
+  "short": "Felsefe",
+  "badge": "PHILOSOPHY",
+  "file": "philosophy",
+  "desc": "Dallar, akıl yürütme, akımlar, kavramlar",
+  "count": 19
+ },
+ {
+  "id": "literature",
+  "title": "Edebiyat",
+  "short": "Edebiyat",
+  "badge": "LITERATURE",
+  "file": "literature",
+  "desc": "Türler, anlatı ögeleri, söz sanatları",
+  "count": 20
+ },
+ {
+  "id": "daily",
+  "title": "Günlük İngilizce",
+  "short": "Günlük",
+  "badge": "DAILY",
+  "file": "daily",
+  "desc": "Gündelik kelimeler, phrasal verb'ler, kalıplar",
+  "count": 19
+ }
+]

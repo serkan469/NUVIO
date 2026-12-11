@@ -34,7 +34,7 @@ export default function AboutScreen() {
           {`Derslerin ${statusCount('source_checked')} tanesinde kaynakların künyesi (DOI) OpenAlex üzerinden otomatik doğrulandı. ${statusCount('draft')} ders taslak durumunda. Henüz hiçbir ders bir uzman editör tarafından incelenip onaylanmadı; her dersin sayfasında içerik durumu ve kaynakları gösterilir.`}
         </Body>
         <Body>
-          {`Dersler yapay zekâ yardımıyla özgün olarak yazıldı; kaynak metinler kopyalanmaz, yalnızca atıf yapılır. Terim dersleri LEXICON destelerindeki ${meta.deckTerms} terimden otomatik oluşturulur.`}
+          {`Dersler yapay zekâ yardımıyla özgün olarak yazıldı; kaynak metinler kopyalanmaz, yalnızca atıf yapılır. Terim dersleri uygulamanın kelime destelerindeki ${meta.deckTerms} terimden otomatik oluşturulur.`}
         </Body>
       </Card>
 

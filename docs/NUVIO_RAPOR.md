@@ -2,7 +2,15 @@
 
 **Dal:** `feature/nuvio-redesign`, Aşama 3 commit'i (bir önceki: `1a5acce`).
 **Geri dönüş noktası:** `yedek/nuvio-a2-oncesi-master` dalı (= `1a5acce`), GitHub'a gönderildi.
-**Dokunulmayanlar:** `main` dalı, native LEXICON uygulaması (iOS/Android) ve paket kimliği `com.serkan469.lexicon.expo`. Veritabanı adı `lexicon.db` değişmedi. Yeni paket eklenmedi, SDK yükseltilmedi.
+**Dokunulmayanlar:** `main` dalı ve native LEXICON uygulaması (iOS/Android). Yeni paket eklenmedi, SDK yükseltilmedi.
+
+> **Güncelleme (yeniden adlandırma):** Sizin onayınızla bütün kimlikler Nuvio'ya geçirildi ve proje ayrı `nuvio` deposuna hazırlandı.
+> - Paket kimliği: `com.serkan469.nuvio`.
+> - Expo slug ve şema: `nuvio`.
+> - Veritabanı: `nuvio.db`.
+> - Kelime desteleri artık `content-src/decks/` içinde.
+> - Bu nedenle telefonda yeni bir uygulama olarak kurulur. Eski Expo Go deneme verileri taşınmaz.
+> - Kurulum: [GITHUB_EXPO_KURULUM.md](GITHUB_EXPO_KURULUM.md).
 
 ## 1. Başlangıç durumu
 
@@ -177,11 +185,8 @@ Web testi React Native'in web çıktısı üzerinde yapıldı.
 ## 8. Windows'tan çalıştırma
 
 ```powershell
-git clone https://github.com/serkan469/adventure-kilit-ekrani.git
-cd adventure-kilit-ekrani
-git checkout feature/nuvio-redesign
-git pull
-cd lexicon-expo
+git clone https://github.com/serkan469/nuvio.git
+cd nuvio
 npm install
 npx expo start
 ```

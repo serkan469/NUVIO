@@ -3,8 +3,8 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.env.LEXICON_WEB_URL || 'http://localhost:8099';
-const OUT = process.env.LEXICON_SHOTS || path.join(require('os').tmpdir(), 'lexicon-e2e-shots');
+const BASE = process.env.NUVIO_WEB_URL || 'http://localhost:8099';
+const OUT = process.env.NUVIO_SHOTS || path.join(require('os').tmpdir(), 'nuvio-e2e-shots');
 fs.mkdirSync(OUT, { recursive: true });
 
 const results = [];

@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Nuvio",
-    "slug": "lexicon",
+    "slug": "nuvio",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.serkan469.lexicon.expo"
+      "bundleIdentifier": "com.serkan469.nuvio"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.serkan469.lexicon.expo"
+      "package": "com.serkan469.nuvio"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -28,7 +28,7 @@
       "expo-sqlite",
       "expo-notifications"
     ],
-    "scheme": "lexicon",
+    "scheme": "nuvio",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",

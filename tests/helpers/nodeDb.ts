@@ -46,6 +46,6 @@ export class NodeDb implements Db {
 
 /** Geçici klasörde gerçek bir veritabanı dosyası (kalıcılık testleri için yeniden açılabilir) */
 export function tempDbPath(): { path: string; cleanup: () => void } {
-  const dir = mkdtempSync(join(tmpdir(), 'lexicon-test-'));
-  return { path: join(dir, 'lexicon.db'), cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+  const dir = mkdtempSync(join(tmpdir(), 'nuvio-test-'));
+  return { path: join(dir, 'nuvio.db'), cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }

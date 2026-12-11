@@ -1,0 +1,39 @@
+name: Expo (EAS) derlemesi
+
+# Elle başlatılır; Expo hesabınızın derleme kotasını kullanır.
+# Gerekenler: app.json'da extra.eas.projectId (eas init ile) ve depo ayarlarında EXPO_TOKEN gizli değeri.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "android, ios ya da all"
+        default: android
+        required: true
+      profile:
+        description: "eas.json profili (development, preview, production)"
+        default: preview
+        required: true
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: EXPO_TOKEN var mı?
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN gizli değeri yok. Settings → Secrets and variables → Actions bölümünden ekleyin."
+            exit 1
+          fi
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive --no-wait
