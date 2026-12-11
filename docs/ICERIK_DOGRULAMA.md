@@ -64,3 +64,19 @@ Uygulama her dersin altında durumunu açıkça gösterir ("İçerik durumu: Tas
 - Tartışmalı ya da tekrarlanamamış bulgular bu durumu belirterek anlatılır. Örnekler:
   - "öğrenme stilleri" kanıt sorunu (Pashler ve ark., 2008);
   - seyirci etkisinin koşullara bağlılığı (Fischer ve ark., 2011).
+
+## Öğrenme yöntemleri, etkinlikler ve keşif kartları
+
+Bu üç içerik türü `content-src/methods.mjs`, `activities.mjs` ve `facts.mjs` dosyalarında yazılır ve
+`npm run content` ile aynı denetimden geçer. SQLite'a yüklenmez; uygulama paketindeki JSON'dan okunur.
+
+- **Yöntemler (11):** her yöntemde kanıt düzeyi (`strong` / `moderate` / `limited`) ve gerekçesi zorunludur.
+  `limited` olmayan bir yöntemin en az bir kaynağı olmalıdır. Abartılı vaatler ("zekânı artır",
+  "beyin gücü" vb.) testte yakalanır.
+- **Etkinlikler (61):** yalnızca ait oldukları dersin içeriğindeki bilgileri kullanır; yeni iddia eklemez.
+  Kurgusal hikâyeler "kurgusal" diye etiketlenir; her benzetmenin sınırı yazılır.
+- **Keşif kartları:** her kartın en az bir kaynağı olmalıdır. `source_checked` yalnızca kaynakların
+  hepsi OpenAlex denetiminden geçtiyse verilebilir. Web sayfası kaynakları (NASA NSSDCA, Nobel sitesi)
+  bu ortamda denetlenemediği için onlara dayanan kartlar `draft` kalır ve uygulamada
+  "Taslak · editör incelemesi bekliyor" etiketiyle gösterilir.
+- **Trend adayları** (YouTube) bu akışa doğrudan giremez; bkz. [TREND_HATTI.md](TREND_HATTI.md).

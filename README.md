@@ -18,7 +18,11 @@ React Native + Expo SDK 58 + TypeScript + Expo Router + Expo SQLite. Hedef: iOS 
 | Sekme | İçerik |
 |---|---|
 | **Tanıtım (ilk açılış)** | İlgi alanları (çoklu seçim), günlük süre (5/10/15/20 dk), dil başına CEFR seviyesi (A1–C2), isteğe bağlı hatırlatma. Her adım atlanabilir; hesap gerekmez. |
-| **Ana Sayfa** | "Bugün ne öğreniyoruz?", günlük hedef, **kişisel günlük plan** (gerekçeli), devam et, ilgi alanların, günün bilgisi, haftalık özet. Seri göstergesi isteğe bağlıdır. |
+| **Ana Sayfa** | Sırasıyla: "Bugün ne öğreniyoruz?" ve günlük hedef, **kişisel günlük plan** (gerekçeli), günün şaşırtıcı bilgisi, günün öğrenme tekniği, rastgele keşif, devam et, hızlı işlemler (kart, test, karışık alıştırma, tekrar), kategoriler, haftalık özet. Seri göstergesi isteğe bağlıdır. |
+| **Öğren (ders akışı)** | Bir dersi kartlardan ibaret olmayan adımlarla öğretir: tahmin et, hikâye, benzetme (sınırıyla), eşleştirme, sıralama, boşluk doldurma, kendi cümlenle açıkla, senaryo, karşılaştırma, zihin haritası, zaman çizelgesi, dinleme, diyalog, Sokratik soru, hafıza ve dikkat egzersizi. Akış her zaman bir hatırlama sorusuyla biter. |
+| **Öğrenme yöntemleri** | 11 yöntem (A–K): nasıl çalışır, amacı, uygulamada nerede, kanıt düzeyi (güçlü / orta / sınırlı) ve kaynakları; kendi kullanım istatistiğin. |
+| **Keşif (Genel Kültür)** | Rastgele ama kişiselleşen kaynaklı kartlar: önce görmediklerin, tepkine göre alan ağırlığı (Beğendim / Daha fazla böyle / İlgimi çekmedi), cevaplamadan açıklama gizli, "Tarihte bugün" için dürüst tarih etiketi. |
+| **Ana ekran widget'ları** | 8 widget (iOS ve Android): Günün Bilgisi, Rastgele Genel Kültür, Günün Kelimesi, Bugün Ne Öğrenmeliyim?, Öğrenme Serim, Günlük Hedefim, Hafıza Egzersizi, Günün Sorusu. Dokununca ilgili ekran açılır. Expo Go'da çalışmaz (APK/IPA ya da geliştirme derlemesi gerekir). |
 | **Keşfet** | 6 ana kategori ve 29 alt kategori, arama (Türkçe harf ve aksan farkı gözetmez), kategori ve seviye filtresi, kategori ve konu testleri |
 | **Kartlarım** | Tekrar edilecekler (aralıklı tekrar), kaydedilen kelimeler, favori dersler, kişisel kartlar, yanlışları tekrar |
 | **İlerleme** | Öğrenilen kart, tamamlanan ders, test sayısı, doğru oranı, seri, 7 günlük grafik, kategori ilerlemesi, tamamlanan konular, test geçmişi |
@@ -71,7 +75,7 @@ tests/                 Servis, içerik ve yönlendirme testleri (node:test + nod
 
 Ekranlar veritabanına doğrudan SQL yazmaz; her şey `services/` üzerinden geçer. Servisler küçük bir `Db` arayüzü alır. Uygulamada bu arayüzü expo-sqlite karşılar, testlerde Node'un yerleşik SQLite'ı.
 
-### Veritabanı (SQLite, `PRAGMA user_version` = 3)
+### Veritabanı (SQLite, `PRAGMA user_version` = 4)
 
 | Tablo | Amaç |
 |---|---|
@@ -84,10 +88,15 @@ Ekranlar veritabanına doğrudan SQL yazmaz; her şey `services/` üzerinden ge�
 | user_interests, user_language_levels, daily_plans | İlgi alanları, dil başına CEFR seviyesi, günün planı |
 | quiz_results, quiz_answers | Test sonuçları ve soru soru cevaplar |
 | learning_history | Ders açma/tamamlama, kart tekrarı, test bitirme olayları |
+| activity_results | Ders akışındaki etkinlik sonuçları (yöntem, doğru/yanlış/tamamlandı/atlandı) |
+| fact_views | Keşif kartlarını görme sayısı, tepki ve cevap doğruluğu |
 
 - Kişisel kartlar `flashcards` tablosunda `is_custom = 1` ile tutulur.
 - İçerik güncellenince kullanıcı verisi silinmez.
 - 1. sürümdeki tablolar (settings, lesson_progress, history) veri kaybı olmadan taşınmıştır.
+- Yöntemler, etkinlikler ve keşif kartları SQLite'a yüklenmez; uygulama paketindeki JSON'dan okunur (`src/data/methods.json`, `activities.json`, `facts.json`). Veritabanında yalnızca kullanıcının sonuçları tutulur.
+- Karışık alıştırma sonuçları ayrı bir tür açmadan `quiz_results` içinde `scope_type = 'review'`, `scope_id = 'mixed'` olarak saklanır (tabloyu yeniden kurmak gerekmesin diye).
+- 4. göç yalnızca iki yeni tablo ekler; eski veriye dokunmaz. Testi: `tests/learning.test.ts` → "göç 4".
 - 3. göç yalnızca sütun ve tablo ekler. Eski kart durumları (kutu) yeni aralıklara çevrilir. Testi: `tests/services.test.ts` → "v2 → v3 göçü".
 
 ### Sunucu (Supabase) — taslak, bağlı değil
@@ -108,6 +117,8 @@ Ekranlar veritabanına doğrudan SQL yazmaz; her şey `services/` üzerinden ge�
 | expo-notifications | Günlük hatırlatma (yalnızca yerel bildirim; push sunucusu yok) |
 | expo-status-bar | Açık/koyu temada durum çubuğu |
 | @expo/vector-icons | Tek ve tutarlı ikon ailesi (Ionicons); Expo Go'da hazır gelir |
+| expo-speech | Dinleme adımı: cihazın kendi (çevrimdışı) konuşma motoruyla telaffuz. Ses dosyası ya da sunucu gerekmez. |
+| expo-widgets, @expo/ui | Ana ekran widget'ları: iOS'ta SwiftUI, Android'de Jetpack Compose (Glance) görünümü. Expo Go'da yoktur. |
 | *(geliştirme)* typescript, @types/react, @types/node | Tip kontrolü |
 | *(geliştirme)* eslint 9, eslint-config-expo | `expo lint`. ESLint 10, Expo yapılandırmasındaki React eklentisiyle henüz uyumsuz olduğu için 9'da tutuldu. |
 | *(geliştirme)* tsx | Testlerin TypeScript dosyalarını doğrudan çalıştırması |
@@ -152,6 +163,12 @@ Android'de Expo Go ile QR kodu uygulamanın içinden okutulur. Hatırlatmalar ye
 
 ## Derleme (Android / iOS)
 
+**Ücretsiz yol (kullanılan):** `.github/workflows/derle.yml` her `main` gönderiminde GitHub Actions'ta Android APK ve imzasız iOS IPA üretir ve `derlemeler` dalına koyar. Hesap ya da gizli anahtar gerekmez. İmzasız IPA iPhone'a ancak kendi Apple kimliğinizle imzalayan bir araçla (ör. Sideloadly, AltStore) kurulabilir.
+
+Widget notu: iOS widget'ı uygulamayla veriyi bir **App Group** (`group.com.serkan469.nuvio`) üzerinden paylaşır. İmzalama aracınız App Group yetkisini korumazsa widget boş görünebilir; bu durumu gerçek cihazda doğrulamak gerekir.
+
+### EAS (isteğe bağlı)
+
 `eas.json` dosyasında üç profil var:
 
 | Profil | Ne üretir | Not |
@@ -179,5 +196,7 @@ Yerel ve ücretsiz alternatif (Android): `npx expo prebuild -p android`, ardınd
 
 ## Ortam değişkenleri
 
-`.env.example` dosyasını `.env` olarak kopyalayın. Şu an hiçbir değişken zorunlu değildir; uygulama çevrimdışı çalışır. `.env` Git'e gönderilmez. İstemciye yalnızca Supabase **anon** anahtarı konabilir; `service_role` anahtarı asla.
+`.env.example` dosyasını `.env` olarak kopyalayın. Şu an hiçbir değişken zorunlu değildir; uygulama çevrimdışı çalışır.
+
+- `YOUTUBE_API_KEY` — yalnızca geliştirici bilgisayarında, `npm run trends:youtube` için (bkz. `docs/TREND_HATTI.md`). Uygulamaya hiçbir zaman konmaz. `.env` Git'e gönderilmez. İstemciye yalnızca Supabase **anon** anahtarı konabilir; `service_role` anahtarı asla.
 

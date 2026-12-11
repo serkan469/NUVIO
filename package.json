@@ -40,7 +40,7 @@
     "content:tree": "node scripts/export-tree.mjs",
     "lint": "expo lint",
     "check": "npm run content:check && npm run typecheck && npm run lint && npm test",
-    "trends:youtube": "node --no-warnings --import tsx scripts/trends/youtube-candidates.ts"
+    "trends:youtube": "node --no-warnings --env-file-if-exists=.env --import tsx scripts/trends/youtube-candidates.ts"
   },
   "private": true
 }
