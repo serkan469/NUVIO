@@ -6,9 +6,11 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } 
 import { DB_NAME, initDatabase } from '@/db';
 import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import { dark, light } from '@/theme/tokens';
+import { useWidgetSync } from '@/widgets/useWidgetSync';
 
 function RootStack() {
   const { colors, isDark } = useAppTheme();
+  useWidgetSync();
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />

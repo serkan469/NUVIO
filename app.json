@@ -27,7 +27,169 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-notifications"
+      "expo-notifications",
+      "./plugins/withWidgetLinks",
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.serkan469.nuvio",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "NuvioGununBilgisi",
+              "displayName": "Günün Bilgisi",
+              "description": "Her gün yeni, kaynaklı bir şaşırtıcı bilgi",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioRastgeleKultur",
+              "displayName": "Rastgele Genel Kültür",
+              "description": "Gün içinde değişen genel kültür kartı",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioGununKelimesi",
+              "displayName": "Günün Kelimesi",
+              "description": "Anlamı, okunuşu ve örnek cümlesiyle bir kelime",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioBugunNe",
+              "displayName": "Bugün Ne Öğrenmeliyim?",
+              "description": "Bugünkü planındaki sıradaki adım",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioSeri",
+              "displayName": "Öğrenme Serim",
+              "description": "Art arda çalıştığın gün sayısı",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioHedef",
+              "displayName": "Günlük Hedefim",
+              "description": "Bugünkü kart tekrar hedefine ne kadar yaklaştın",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioHafiza",
+              "displayName": "Hafıza Egzersizi",
+              "description": "Zamanı gelen bir kartı hatırlamayı dene",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "NuvioGununSorusu",
+              "displayName": "Günün Sorusu",
+              "description": "Her gün bir soru; dokununca testi aç",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 180,
+                "minHeight": 110,
+                "resizeMode": "both"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "nuvio",
     "splash": {
