@@ -39,7 +39,8 @@
     "content:verify-sources": "node scripts/verify-sources.mjs",
     "content:tree": "node scripts/export-tree.mjs",
     "lint": "expo lint",
-    "check": "npm run content:check && npm run typecheck && npm run lint && npm test"
+    "check": "npm run content:check && npm run typecheck && npm run lint && npm test",
+    "trends:youtube": "node --no-warnings --import tsx scripts/trends/youtube-candidates.ts"
   },
   "private": true
 }
