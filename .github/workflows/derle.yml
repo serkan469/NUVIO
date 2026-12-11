@@ -63,12 +63,10 @@ jobs:
       - name: Bağımlılıklar ve native proje (CocoaPods)
         run: |
           npm ci
-          # expo-modules-jsi 58.0.24 Swift 6 dil modunda derlenir; GitHub'daki Xcode 26.2/26.3
-          # JavaScriptObject.swift:946 satırını "sending 'slot' risks causing data races" diye hata sayıyor.
-          # Kodun kendisi değişmiyor: yalnızca bu paket Swift 5 modunda derlenir (aynı bulgu orada uyarıdır).
-          PKG=node_modules/expo-modules-jsi/apple/Package.swift
-          sed -i '' 's/swiftLanguageModes: \[\.v6\]/swiftLanguageModes: [.v5]/' "$PKG"
-          grep -q 'swiftLanguageModes: \[\.v5\]' "$PKG" || { echo "::error::expo-modules-jsi Swift modu değiştirilemedi"; exit 1; }
+          # expo-modules-jsi 58.0.24: Xcode 26.1–26.3 tek bir satırı (JavaScriptObject.swift, withEncodedValue)
+          # "sending 'slot' risks causing data races" diye hata sayıyor. Swift 5 moduna almak işe yaramadı
+          # (paket Swift 6 sözdizimi kullanıyor). Hedefli düzeltme: scripts/ios/patch-expo-modules-jsi.mjs
+          node scripts/ios/patch-expo-modules-jsi.mjs
           npx expo prebuild -p ios
       - name: Derle (imzasız IPA)
         working-directory: ios
