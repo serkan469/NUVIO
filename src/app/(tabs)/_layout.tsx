@@ -1,5 +1,9 @@
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { TabIcon, type TabIconName } from '@/components/TabIcon';
+import { useDbQuery } from '@/hooks/useDbQuery';
+import { routes } from '@/navigation/routes';
+import { getPreferences } from '@/services/preferences';
 import { useAppTheme } from '@/theme/ThemeProvider';
 
 const TABS: { name: string; title: string; icon: TabIconName }[] = [
@@ -12,6 +16,9 @@ const TABS: { name: string; title: string; icon: TabIconName }[] = [
 
 export default function TabsLayout() {
   const { colors } = useAppTheme();
+  // İlk açılışta (ya da tanıtım hiç tamamlanmadıysa) ilgi alanı seçimine yönlendir
+  const prefs = useDbQuery((db) => getPreferences(db), []);
+  if (prefs.data && !prefs.data.onboardingDone) return <Redirect href={routes.onboarding} />;
   return (
     <Tabs
       screenOptions={{

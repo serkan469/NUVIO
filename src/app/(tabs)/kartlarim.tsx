@@ -81,7 +81,7 @@ export default function MyCardsScreen() {
   else if (tab === 'review') {
     body = (
       <>
-        <View style={[styles.hero, { backgroundColor: colors.primary }, softShadow(colors.primary, isDark)]}>
+        <View style={[styles.hero, { backgroundColor: colors.primaryFill }, softShadow(colors.primaryFill, isDark)]}>
           <View style={styles.meta}>
             <Icon name="repeat" size={16} color="rgba(255,255,255,0.85)" />
             <Caption color="rgba(255,255,255,0.85)" style={styles.bold}>Aralıklı tekrar</Caption>

@@ -3,19 +3,20 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Icon, type IconName } from '@/components/Icon';
-import { BrandMark } from '@/components/Logo';
+import { Wordmark } from '@/components/Logo';
+import { PlanCard } from '@/components/PlanCard';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ErrorState, LoadingState } from '@/components/States';
-import { Body, Caption, Heading, Label, Title } from '@/components/Typography';
+import { Caption, Heading, Label, Title } from '@/components/Typography';
 import { WeekChart } from '@/components/WeekChart';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { getCategories, getLessonOfTheDay, getRecommendations, type LessonSummary } from '@/services/content';
-import { getCategoryProgress, getCompletedLessons, getContinueLesson, getStats } from '@/services/progress';
-import { getQuizHistory } from '@/services/quiz';
-import { relativeTime } from '@/services/text';
+import { getPlanProgress, getTodayPlan } from '@/services/plan';
+import { getPreferences } from '@/services/preferences';
+import { getCategoryProgress, getContinueLesson, getStats } from '@/services/progress';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { categoryStyle, radius, softShadow, tint } from '@/theme/tokens';
 import { LEVEL_LABEL } from '@/types/content';
@@ -27,27 +28,27 @@ function greeting(hour: number): string {
   return 'İyi akşamlar';
 }
 
-type Activity = { key: string; kind: 'lesson' | 'quiz'; title: string; detail: string; at: number; open: () => void };
-
 /**
- * Ana Sayfa (Nuvio): karşılama, günlük hedef ve seri, kaldığın yerden devam, hızlı eylemler,
- * kategoriler, günün önerisi, haftalık ilerleme ve son etkinlikler. Bütün değerler veritabanından gelir.
+ * Ana Sayfa (Nuvio): yazı markası, karşılama, günlük hedef, kişisel plan, kaldığın yerden devam,
+ * hızlı eylemler (tekrar dahil), ilgi alanlarına hızlı geçiş, günün bilgisi ve haftalık özet.
+ * Seri göstergesi isteğe bağlıdır (Profil). Bütün değerler veritabanından gelir.
  */
 export default function HomeScreen() {
   const { colors, isDark } = useAppTheme();
   const q = useDbQuery(
     async (db) => {
-      const [stats, cont, today, categories, progress, recs, lessonsDone, quizzes] = await Promise.all([
+      const [stats, cont, today, categories, progress, recs, prefs, plan] = await Promise.all([
         getStats(db),
         getContinueLesson(db),
         getLessonOfTheDay(db),
         getCategories(db),
         getCategoryProgress(db),
         getRecommendations(db, 3),
-        getCompletedLessons(db, 3),
-        getQuizHistory(db, 3),
+        getPreferences(db),
+        getTodayPlan(db),
       ]);
-      return { stats, cont, today, categories, progress, recs, lessonsDone, quizzes };
+      const planProgress = await getPlanProgress(db, plan);
+      return { stats, cont, today, categories, progress, recs, prefs, plan, planProgress };
     },
     [],
   );
@@ -55,7 +56,7 @@ export default function HomeScreen() {
   const header = <HomeHeader />;
   if (q.error) return <Screen>{header}<ErrorState error={q.error} onRetry={q.reload} /></Screen>;
   if (!q.data) return <Screen>{header}<LoadingState /></Screen>;
-  const { stats, cont, today, categories, progress, recs, lessonsDone, quizzes } = q.data;
+  const { stats, cont, today, categories, progress, recs, prefs, plan, planProgress } = q.data;
 
   // Devam edilecek bir ders yoksa ana kart günün dersini önerir; "Günün önerisi" o zaman başka bir ders olur.
   const hero: LessonSummary | null = cont ?? today;
@@ -67,27 +68,6 @@ export default function HomeScreen() {
   const pct = Math.min(100, Math.round((done / goal) * 100));
   const goalDone = done >= goal;
 
-  const activities: Activity[] = [
-    ...lessonsDone.map<Activity>((l) => ({
-      key: `l-${l.id}`,
-      kind: 'lesson',
-      title: l.title,
-      detail: 'Ders tamamlandı',
-      at: l.completedAt,
-      open: () => router.push(routes.lesson(l.id)),
-    })),
-    ...quizzes.map<Activity>((r) => ({
-      key: `q-${r.id}`,
-      kind: 'quiz',
-      title: r.title,
-      detail: `Test · ${r.correct}/${r.total} doğru`,
-      at: r.finishedAt,
-      open: () => router.push(routes.quizResult(r.id)),
-    })),
-  ]
-    .sort((a, b) => b.at - a.at)
-    .slice(0, 3);
-
   const progressOf = new Map(progress.map((p) => [p.categoryId, p]));
 
   return (
@@ -98,9 +78,9 @@ export default function HomeScreen() {
       <View style={styles.greetRow}>
         <View style={styles.flex}>
           <Title>{greeting(new Date().getHours())}</Title>
-          <Caption>Bugün ne öğrenmek istersin?</Caption>
+          <Caption>Bugün ne öğreniyoruz?</Caption>
         </View>
-        {stats.streak > 0 ? (
+        {prefs.showStreak && stats.streak > 0 ? (
           <View
             accessible
             accessibilityLabel={`${stats.streak} günlük öğrenme serisi`}
@@ -133,12 +113,14 @@ export default function HomeScreen() {
           </View>
         </View>
         <ProgressBar value={done / goal} color={goalDone ? colors.success : colors.primary} />
-        {stats.streak === 0 ? <Caption>Bugün bir kart çalışarak öğrenme serini başlat.</Caption> : null}
       </Card>
+
+      {/* Kişisel plan */}
+      <PlanCard plan={plan} progress={planProgress} onChanged={q.reload} />
 
       {/* Kaldığın yerden devam / ilk ders */}
       {hero ? (
-        <View style={[styles.hero, { backgroundColor: colors.primary }]}>
+        <View style={[styles.hero, { backgroundColor: colors.primaryFill }]}>
           <View style={[styles.blob, styles.blobA, { backgroundColor: colors.secondary }]} />
           <View style={[styles.blob, styles.blobB, { backgroundColor: colors.secondary }]} />
           <View style={styles.heroIcon}>
@@ -196,10 +178,10 @@ export default function HomeScreen() {
         />
       </View>
 
-      {/* Kategoriler */}
-      <SectionHeader title="Kategoriler" action="Tümünü gör" onAction={() => router.push(routes.explore)} />
+      {/* Kategoriler: ilgi alanları önce */}
+      <SectionHeader title={prefs.interests.length ? 'İlgi alanların' : 'Kategoriler'} action="Tümünü gör" onAction={() => router.push(routes.explore)} />
       <View style={styles.grid}>
-        {categories.map((c) => {
+        {(prefs.interests.length ? categories.filter((c) => prefs.interests.includes(c.id)) : categories).map((c) => {
           const s = categoryStyle(c.id, isDark);
           const p = progressOf.get(c.id);
           const cPct = p && p.total ? Math.round((p.completed / p.total) * 100) : 0;
@@ -223,15 +205,15 @@ export default function HomeScreen() {
         })}
       </View>
 
-      {/* Günün önerisi */}
+      {/* Günün bilgisi */}
       {suggestion ? (
-        <Card onPress={() => router.push(routes.lesson(suggestion.id))} accessibilityLabel={`Günün önerisi: ${suggestion.title}`}>
+        <Card onPress={() => router.push(routes.lesson(suggestion.id))} accessibilityLabel={`Günün bilgisi: ${suggestion.title}`}>
           <View style={styles.suggestRow}>
             <View style={[styles.iconBox, { backgroundColor: tint(colors.gold, isDark ? 0.22 : 0.18) }]}>
               <Icon name="bulb" size={22} color={colors.gold} />
             </View>
             <View style={styles.flex}>
-              <Caption color={colors.primary} style={styles.bold}>Günün önerisi</Caption>
+              <Caption color={colors.primary} style={styles.bold}>Günün bilgisi</Caption>
               <Heading numberOfLines={2}>{suggestion.title}</Heading>
               <Caption numberOfLines={2}>{`${suggestion.minutes} dakikada ${LEVEL_LABEL[suggestion.level].toLocaleLowerCase('tr')} seviye bir ders`}</Caption>
             </View>
@@ -251,34 +233,6 @@ export default function HomeScreen() {
         <WeekChart days={stats.week} />
       </Card>
 
-      {/* Son etkinlikler */}
-      <SectionHeader title="Son etkinlikler" action="Geçmiş" onAction={() => router.push(routes.history)} />
-      {activities.length ? (
-        <Card style={styles.noGap}>
-          {activities.map((a, i) => (
-            <Pressable
-              key={a.key}
-              accessibilityRole="button"
-              accessibilityLabel={`${a.title}, ${a.detail}, ${relativeTime(a.at)}`}
-              onPress={a.open}
-              style={[styles.activity, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
-            >
-              <View style={[styles.iconBoxSm, { backgroundColor: a.kind === 'lesson' ? tint(colors.success, 0.14) : tint(colors.warning, 0.16) }]}>
-                <Icon name={a.kind === 'lesson' ? 'checkmark-done' : 'trophy'} size={17} color={a.kind === 'lesson' ? colors.success : colors.warning} />
-              </View>
-              <View style={styles.flex}>
-                <Heading numberOfLines={1} style={styles.activityTitle}>{a.title}</Heading>
-                <Caption>{a.detail}</Caption>
-              </View>
-              <Caption>{relativeTime(a.at)}</Caption>
-            </Pressable>
-          ))}
-        </Card>
-      ) : (
-        <Card>
-          <Body>Henüz tamamlanan bir ders ya da test yok. İlk dersini bitirdiğinde burada görünecek.</Body>
-        </Card>
-      )}
     </Screen>
   );
 }
@@ -288,10 +242,7 @@ function HomeHeader() {
   const { colors } = useAppTheme();
   return (
     <View style={styles.header}>
-      <View style={styles.brand}>
-        <BrandMark size={34} />
-        <Heading style={styles.word}>Nuvio</Heading>
-      </View>
+      <Wordmark size={28} />
       <View style={styles.headerActions}>
         <Pressable
           accessibilityRole="button"

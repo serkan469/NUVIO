@@ -181,7 +181,65 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX idx_history_day ON learning_history (day);
   CREATE INDEX idx_history_created ON learning_history (created_at DESC);
   `,
+
+  // 3: Nuvio — 6 ana kategori (arşiv bayrağı), içerik durumu ve kaynaklar, 4 dereceli aralıklı tekrar,
+  //    ilgi alanları, dil seviyeleri ve günlük plan. Var olan hiçbir satır silinmez.
+  `
+  ALTER TABLE categories ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE lessons ADD COLUMN content_status TEXT NOT NULL DEFAULT 'draft';
+  ALTER TABLE lessons ADD COLUMN origin TEXT NOT NULL DEFAULT 'ai_draft';
+  ALTER TABLE lessons ADD COLUMN objective TEXT NOT NULL DEFAULT '';
+  ALTER TABLE lessons ADD COLUMN source_ids_json TEXT NOT NULL DEFAULT '[]';
+  CREATE TABLE sources (
+    id TEXT PRIMARY KEY NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    authors TEXT NOT NULL,
+    year INTEGER,
+    venue TEXT NOT NULL,
+    doi TEXT,
+    url TEXT,
+    license TEXT NOT NULL,
+    usage TEXT NOT NULL,
+    check_status TEXT NOT NULL,
+    content_version TEXT NOT NULL
+  );
+
+  -- SM-2 tabanlı tekrar durumu. Eski kutu (box) sütunu geriye dönük uyumluluk için korunur.
+  ALTER TABLE card_reviews ADD COLUMN ease REAL NOT NULL DEFAULT 2.5;
+  ALTER TABLE card_reviews ADD COLUMN interval_days REAL NOT NULL DEFAULT 0;
+  ALTER TABLE card_reviews ADD COLUMN last_grade TEXT;
+  -- Eski kayıtlar: kutudan aralık tahmini (0,1,3,7,14,30,60 gün)
+  UPDATE card_reviews SET interval_days = CASE box WHEN 0 THEN 0 WHEN 1 THEN 1 WHEN 2 THEN 3 WHEN 3 THEN 7 WHEN 4 THEN 14 WHEN 5 THEN 30 ELSE 60 END,
+    last_grade = CASE last_result WHEN 'known' THEN 'good' ELSE 'again' END;
+
+  CREATE TABLE user_interests (
+    category_id TEXT PRIMARY KEY NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE user_language_levels (
+    language TEXT PRIMARY KEY NOT NULL,
+    level TEXT NOT NULL CHECK (level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE daily_plans (
+    day TEXT PRIMARY KEY NOT NULL,
+    plan_json TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 /** Kullanıcıya ait tablolar (dışa aktarma ve sıfırlama bu listeyi kullanır) */
-export const USER_TABLES = ['user_settings', 'user_progress', 'favorites', 'card_reviews', 'quiz_results', 'quiz_answers', 'learning_history'] as const;
+export const USER_TABLES = [
+  'user_settings',
+  'user_progress',
+  'favorites',
+  'card_reviews',
+  'quiz_results',
+  'quiz_answers',
+  'learning_history',
+  'user_interests',
+  'user_language_levels',
+  'daily_plans',
+] as const;

@@ -22,7 +22,7 @@ interface Props {
 export function Button({ title, onPress, variant = 'primary', disabled, busy, style, icon, hint }: Props) {
   const { colors } = useAppTheme();
   const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
-    primary: { bg: colors.primary, fg: colors.onInk, border: colors.primary },
+    primary: { bg: colors.primaryFill, fg: colors.onInk, border: colors.primaryFill },
     secondary: { bg: colors.card, fg: colors.text, border: colors.border },
     ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
     danger: { bg: colors.danger, fg: colors.onInk, border: colors.danger },

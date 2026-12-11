@@ -1,0 +1,23 @@
+{
+  "_not": "Yalnızca şema örneğidir. Gerçek kayıt content-src/lessons/mind.mjs içindeki mind-memory-1'dir; durumu source_checked (kaynak künyesi doğrulandı), editör onayı YOK.",
+  "id": "mind-memory-1",
+  "topic": "mind-memory",
+  "level": "beginner",
+  "minutes": 3,
+  "status": "source_checked",
+  "title": "Gruplama: aklında daha çoğunu tut",
+  "summary": "Kısa süreli belleğin sınırı ve \"chunk\" fikri",
+  "objective": "Kısa süreli belleğin sınırlı olduğunu ve bilgiyi anlamlı gruplara ayırmanın nasıl yardımcı olduğunu açıklayabilmek.",
+  "sources": ["miller1956", "cowan2001"],
+  "sections": [
+    ["Öbek (chunk) nedir?", "Öbek, tek bir birim gibi hatırlanan anlamlı bir gruptur."]
+  ],
+  "examples": ["05321234567 → 0532 123 45 67"],
+  "cards": [
+    ["Öbek (chunk)", "Tek birim gibi hatırlanan anlamlı grup", "", ""]
+  ],
+  "questions": [
+    ["Bir telefon numarasını 0532 123 45 67 biçiminde yazmak hangi tekniğe örnektir?", ["Gruplama", "Hafıza sarayı", "Aralıklı tekrar", "Seçici dikkat"], 0, "Rakamlar daha az sayıda anlamlı öbeğe ayrılıyor."]
+  ],
+  "review": { "reviewer": "(insan editör adı)", "date": "YYYY-AA-GG" }
+}

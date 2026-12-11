@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
 import { CategoryHeader } from '@/components/CategoryHeader';
+import { Caption } from '@/components/Typography';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
@@ -33,6 +34,12 @@ export default function CategoryScreen() {
     <Screen>
       <Stack.Screen options={{ title: category.title }} />
       <CategoryHeader categoryId={category.id} title={category.title} description={category.description} done={done} total={total} />
+      {category.archived ? (
+        <Caption>
+          Bu bölüm Nuvio’nun altı ana kategorisinin dışında kaldığı için arşivlendi. Keşfet’te ve günlük planda görünmez; buradaki ilerlemen, kayıtlı
+          kartların ve tekrarların korunur.
+        </Caption>
+      ) : null}
       <Button title="Kategori testine başla" icon="trophy-outline" onPress={() => router.push(routes.quiz({ type: 'category', id: category.id }))} />
       <SectionHeader title={`${topics.length} alt kategori`} />
       {topics.length === 0 ? <EmptyState title="Henüz konu yok" message="Bu kategoriye yakında içerik eklenecek." /> : null}

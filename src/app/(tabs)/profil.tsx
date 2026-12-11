@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Card } from '@/components/Card';
-import { ChipRow } from '@/components/Chip';
+import { Chip, ChipRow } from '@/components/Chip';
 import { LogoHeader } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -13,6 +13,17 @@ import { useDb } from '@/hooks/useDb';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { applyReminder } from '@/services/reminders';
+import { getCategories } from '@/services/content';
+import {
+  CEFR_LEVELS,
+  DAILY_MINUTE_OPTIONS,
+  getPreferences,
+  LANGUAGES,
+  setDailyMinutes,
+  setInterests,
+  setLanguageLevel,
+  setShowStreak,
+} from '@/services/preferences';
 import { DAILY_GOAL_OPTIONS, getSettings, updateSettings } from '@/services/settings';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { tint } from '@/theme/tokens';
@@ -52,12 +63,28 @@ function Row({ title, subtitle, icon, color, onPress }: { title: string; subtitl
 export default function ProfileScreen() {
   const db = useDb();
   const { colors, preference, setPreference } = useAppTheme();
-  const q = useDbQuery((d) => getSettings(d), []);
+  const q = useDbQuery(async (d) => {
+    const [settings, prefs, cats] = await Promise.all([getSettings(d), getPreferences(d), getCategories(d)]);
+    return { settings, prefs, cats };
+  }, []);
   const [busy, setBusy] = useState(false);
 
   if (q.error) return <Screen><Title>Profil</Title><ErrorState error={q.error} onRetry={q.reload} /></Screen>;
   if (!q.data) return <Screen><Title>Profil</Title><LoadingState /></Screen>;
-  const s = q.data;
+  const s = q.data.settings;
+  const { prefs, cats } = q.data;
+
+  const run = async (task: () => Promise<void>) => {
+    try {
+      await task();
+      await q.reload();
+    } catch (e) {
+      Alert.alert('Tercih kaydedilemedi', e instanceof Error ? e.message : String(e));
+    }
+  };
+  const toggleInterest = (id: string) =>
+    run(() => setInterests(db, prefs.interests.includes(id) ? prefs.interests.filter((x) => x !== id) : [...prefs.interests, id]));
+  const levelOf = (code: string) => prefs.languages.find((l) => l.language === code)?.level ?? 'none';
 
   const save = async (patch: Parameters<typeof updateSettings>[1]) => {
     try {
@@ -96,7 +123,53 @@ export default function ProfileScreen() {
       <SectionHeader title="Görünüm" />
       <ChipRow options={THEMES} value={preference} onChange={setPreference} />
 
-      <SectionHeader title="Günlük hedef" />
+      <SectionHeader title="İlgi alanların" />
+      <Caption>Günlük plan bu alanlardan hazırlanır. Hiçbirini seçmezsen tüm alanlar kullanılır.</Caption>
+      <View style={styles.wrap}>
+        {cats.map((c) => (
+          <Chip key={c.id} title={c.title} active={prefs.interests.includes(c.id)} onPress={() => toggleInterest(c.id)} />
+        ))}
+      </View>
+
+      <SectionHeader title="Günlük süre" />
+      <ChipRow
+        options={DAILY_MINUTE_OPTIONS.map((m) => ({ value: String(m), label: `${m} dk` }))}
+        value={String(prefs.dailyMinutes)}
+        onChange={(v) => run(() => setDailyMinutes(db, Number(v)))}
+      />
+
+      <SectionHeader title="Dil seviyelerin" />
+      <Caption>Her dil için seviye ayrı tutulur. Şu an yalnızca İngilizce içerik var; diğer diller için seviyen kaydedilir.</Caption>
+      {LANGUAGES.map((l) => (
+        <View key={l.code} style={styles.langRow}>
+          <Heading style={styles.rowTitle}>{l.title}</Heading>
+          <ChipRow
+            options={[{ value: 'none', label: 'Yok' }, ...CEFR_LEVELS.map((lv) => ({ value: lv as string, label: lv }))]}
+            value={levelOf(l.code)}
+            onChange={(v) => run(() => setLanguageLevel(db, l.code, v === 'none' ? null : v))}
+          />
+        </View>
+      ))}
+
+      <Card>
+        <View style={styles.between}>
+          <IconBox name="flame-outline" color={colors.warning} />
+          <View style={styles.flex}>
+            <Heading style={styles.rowTitle}>Seriyi göster</Heading>
+            <Body>Ana sayfada üst üste çalıştığın gün sayısı</Body>
+          </View>
+          <Switch
+            accessibilityLabel="Seriyi göster"
+            value={prefs.showStreak}
+            onValueChange={(v) => run(() => setShowStreak(db, v))}
+            trackColor={{ true: colors.primary, false: colors.border }}
+            thumbColor="#FFFFFF"
+            ios_backgroundColor={colors.border}
+          />
+        </View>
+      </Card>
+
+      <SectionHeader title="Günlük kart hedefi" />
       <Body>Her gün tekrar etmek istediğin kart sayısı.</Body>
       <ChipRow
         options={DAILY_GOAL_OPTIONS.map((n) => ({ value: String(n), label: `${n} kart` }))}
@@ -150,4 +223,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   between: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sep: { height: 1, marginLeft: 50 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  langRow: { gap: 6 },
 });

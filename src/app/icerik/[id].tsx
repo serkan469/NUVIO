@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Badge, LevelBadge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -14,10 +14,11 @@ import { useDb } from '@/hooks/useDb';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { getCardStates } from '@/services/cards';
-import { getFlashcards, getLesson, getLessonContext, getQuestions } from '@/services/content';
+import { getFlashcards, getLesson, getLessonContext, getQuestions, getSources, sourceLink } from '@/services/content';
 import { getFavoriteIds, isFavorite, toggleFavorite } from '@/services/favorites';
 import { completeLesson, getLessonProgress, openLesson } from '@/services/progress';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { STATUS_LABEL } from '@/types/content';
 
 /** Ders detayı: açıklama, örnekler, kartlar, favori, kart çalışma, test ve tamamlama */
 export default function LessonScreen() {
@@ -34,16 +35,17 @@ export default function LessonScreen() {
   const q = useDbQuery(async (d) => {
     const lesson = id ? await getLesson(d, id) : null;
     if (!lesson) return null;
-    const [context, cards, questions, progress, fav, favCards] = await Promise.all([
+    const [context, cards, questions, progress, fav, favCards, sources] = await Promise.all([
       getLessonContext(d, lesson.id),
       getFlashcards(d, lesson.id),
       getQuestions(d, lesson.id),
       getLessonProgress(d, lesson.id),
       isFavorite(d, 'lesson', lesson.id),
       getFavoriteIds(d, 'flashcard'),
+      getSources(d, lesson.sourceIds),
     ]);
     const states = await getCardStates(d, cards.map((c) => c.id));
-    return { lesson, context, cards, questions, progress, fav, favCards, states };
+    return { lesson, context, cards, questions, progress, fav, favCards, states, sources };
   }, [id]);
 
   if (q.error) return <Screen><ErrorState error={q.error} onRetry={q.reload} /></Screen>;
@@ -56,7 +58,7 @@ export default function LessonScreen() {
       </Screen>
     );
   }
-  const { lesson, context, cards, questions, progress, fav, favCards, states } = q.data;
+  const { lesson, context, cards, questions, progress, fav, favCards, states, sources } = q.data;
   const completed = progress?.status === 'completed';
   const resumeAt = progress && progress.lastCardIndex > 0 && progress.lastCardIndex < cards.length ? progress.lastCardIndex : 0;
   const known = cards.filter((c) => states.get(c.id)?.lastResult === 'known').length;
@@ -115,8 +117,8 @@ export default function LessonScreen() {
       <View style={[styles.goal, { backgroundColor: colors.primarySoft }]}>
         <Icon name="flag-outline" size={20} color={colors.primary} />
         <View style={styles.flex}>
-          <Caption color={colors.primary} style={styles.bold}>Bu derste</Caption>
-          <Body style={{ color: colors.text }}>{lesson.summary}</Body>
+          <Caption color={colors.primary} style={styles.bold}>Öğrenme hedefi</Caption>
+          <Body style={{ color: colors.text }}>{lesson.objective || lesson.summary}</Body>
         </View>
       </View>
 
@@ -139,6 +141,40 @@ export default function LessonScreen() {
         </Card>
       ) : null}
 
+      {context?.category.id === 'psychology' ? (
+        <Caption>Bu içerik eğitim amaçlıdır; tanı, tedavi ya da psikolojik danışmanlık yerine geçmez.</Caption>
+      ) : null}
+
+      <View style={[styles.statusBox, { borderColor: colors.border }]}>
+        <View style={styles.crumb}>
+          <Icon name={lesson.contentStatus === 'draft' ? 'document-text-outline' : 'shield-checkmark-outline'} size={16} color={colors.text2} />
+          <Caption style={styles.bold}>{`İçerik durumu: ${STATUS_LABEL[lesson.contentStatus]}`}</Caption>
+        </View>
+        <Caption>
+          {lesson.origin === 'deck'
+            ? 'Terim destesinden otomatik oluşturuldu; henüz bir editör tarafından incelenmedi.'
+            : lesson.contentStatus === 'source_checked'
+              ? 'Yapay zekâ yardımıyla yazıldı. Kaynakların künyesi otomatik olarak doğrulandı; metin henüz bir uzman editör tarafından incelenmedi.'
+              : 'Yapay zekâ yardımıyla yazılmış taslak; henüz bir uzman editör tarafından incelenmedi.'}
+        </Caption>
+        {sources.length ? (
+          <View style={styles.sources}>
+            <Caption style={styles.bold}>Kaynaklar</Caption>
+            {sources.map((s) => {
+              const link = sourceLink(s);
+              const text = `${s.authors}${s.year ? ` (${s.year})` : ''}. ${s.title}. ${s.venue}.`;
+              return link ? (
+                <Pressable key={s.id} accessibilityRole="link" accessibilityLabel={`Kaynak: ${s.title}`} onPress={() => Linking.openURL(link)}>
+                  <Caption color={colors.primary}>{text}</Caption>
+                </Pressable>
+              ) : (
+                <Caption key={s.id}>{text}</Caption>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
+
       <View style={styles.actions}>
         <Button
           title={resumeAt ? `Kartlara devam et (${resumeAt + 1}/${cards.length})` : 'Kartlarla çalış'}
@@ -154,7 +190,7 @@ export default function LessonScreen() {
         <Button title="Dersi tamamla" icon="checkmark-circle-outline" variant="success" onPress={onComplete} busy={busy} />
       )}
 
-      <SectionHeader title={`Kartlar · ${known}/${cards.length} biliniyor`} />
+      <SectionHeader title={`Kartlar · ${known}/${cards.length} hatırlanıyor`} />
       {cards.map((c) => {
         const st = states.get(c.id);
         return (
@@ -169,7 +205,7 @@ export default function LessonScreen() {
             <Heading color={colors.accent}>{c.back}</Heading>
             {c.detail ? <Body>{c.detail}</Body> : null}
             {c.example ? <Body style={styles.italic}>{`“${c.example}”`}</Body> : null}
-            {st ? <Badge text={st.lastResult === 'known' ? 'Biliyorum' : 'Tekrar edilecek'} color={st.lastResult === 'known' ? colors.success : colors.warning} /> : null}
+            {st ? <Badge text={st.lastResult === 'known' ? 'Hatırlanıyor' : 'Tekrar edilecek'} color={st.lastResult === 'known' ? colors.success : colors.warning} /> : null}
           </Card>
         );
       })}
@@ -183,6 +219,8 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   goal: { flexDirection: 'row', gap: 10, borderRadius: 16, padding: 14 },
   section: { gap: 6 },
+  statusBox: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 6 },
+  sources: { gap: 6, marginTop: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   center: { textAlign: 'center' },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },

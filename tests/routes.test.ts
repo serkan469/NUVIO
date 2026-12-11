@@ -40,6 +40,7 @@ describe('yönlendirme', () => {
     ['kartlarım', routes.myCards as string],
     ['ilerleme', routes.progress as string],
     ['profil', routes.profile as string],
+    ['tanıtım', routes.onboarding as string],
     ['kategori', routes.category('technology') as string],
     ['konu', routes.topic('tech-ai') as string],
     ['ders', routes.lesson('ai-1') as string],

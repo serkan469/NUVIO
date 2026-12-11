@@ -149,7 +149,10 @@ export async function getCategoryProgress(db: Db): Promise<CategoryProgress[]> {
      JOIN topics t ON t.category_id = c.id
      JOIN lessons l ON l.topic_id = t.id
      LEFT JOIN user_progress p ON p.lesson_id = l.id
-     GROUP BY c.id ORDER BY c.sort_order`,
+     GROUP BY c.id
+     -- Arşivlenmiş kategori yalnızca kullanıcının orada ilerlemesi varsa gösterilir
+     HAVING c.archived = 0 OR SUM(CASE WHEN p.lesson_id IS NOT NULL THEN 1 ELSE 0 END) > 0
+     ORDER BY c.sort_order`,
     [],
   );
   return rows.map((r) => ({ categoryId: r.id, title: r.title, color: r.color, total: r.total, completed: r.completed ?? 0 }));

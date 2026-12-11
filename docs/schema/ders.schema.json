@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nuvio/ders.schema.json",
+  "title": "Nuvio ders (yazım biçimi: content-src/lessons/*.mjs)",
+  "description": "Bir mikro dersin yazım biçimi. scripts/build-content.mjs bu kayıtları doğrular ve src/data/*.json dosyalarına dönüştürür. Ek kurallar betikte denetlenir: kaynak kimlikleri content-src/sources.mjs içinde olmalı; draft dışındaki her durum için tüm kaynakların content-src/source-checks.json içinde 'passed' olması; fact_checked/editor_review/approved/published için review kaydı.",
+  "type": "object",
+  "required": ["id", "topic", "level", "minutes", "title", "summary", "sections", "cards", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "topic": { "type": "string", "description": "content-src/taxonomy.mjs içindeki alt konu kimliği" },
+    "level": { "enum": ["beginner", "intermediate", "advanced"] },
+    "minutes": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "status": {
+      "enum": ["draft", "source_checked", "fact_checked", "editor_review", "approved", "published", "needs_update", "rejected"],
+      "default": "draft"
+    },
+    "title": { "type": "string", "minLength": 3 },
+    "summary": { "type": "string" },
+    "objective": { "type": "string", "description": "Öğrenme hedefi: dersin sonunda kullanıcının yapabileceği şey" },
+    "sources": { "type": "array", "items": { "type": "string" }, "description": "content-src/sources.mjs kimlikleri" },
+    "sections": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "array", "prefixItems": [{ "type": "string", "description": "başlık" }, { "type": "string", "description": "metin" }], "minItems": 2, "maxItems": 2 }
+    },
+    "examples": { "type": "array", "items": { "type": "string" } },
+    "cards": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "string", "description": "ön yüz" },
+          { "type": "string", "description": "arka yüz" },
+          { "type": "string", "description": "açıklama (boş olabilir)" },
+          { "type": "string", "description": "örnek (boş olabilir)" }
+        ],
+        "minItems": 2, "maxItems": 4
+      }
+    },
+    "questions": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "string", "description": "soru" },
+          { "type": "array", "items": { "type": "string" }, "minItems": 2, "description": "şıklar; doğru/yanlış sorusu için ['Doğru','Yanlış']" },
+          { "type": "integer", "minimum": 0, "description": "doğru şıkkın sırası (0'dan)" },
+          { "type": "string", "description": "cevap gerekçesi" }
+        ],
+        "minItems": 4, "maxItems": 4
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["reviewer", "date"],
+      "properties": {
+        "reviewer": { "type": "string", "description": "İnceleyen kişinin adı ya da rolü (insan)" },
+        "date": { "type": "string", "format": "date" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

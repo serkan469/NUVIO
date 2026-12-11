@@ -24,4 +24,5 @@ export const routes = {
   history: '/gecmis' as Href,
   about: '/hakkinda' as Href,
   privacy: '/veri' as Href,
+  onboarding: '/hosgeldin' as Href,
 };

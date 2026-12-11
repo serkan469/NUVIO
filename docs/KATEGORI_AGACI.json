@@ -1,0 +1,375 @@
+{
+  "contentVersion": "a1e950d7cee9",
+  "note": "Otomatik üretilir (npm run content:tree). Elle düzenlemeyin; kaynak content-src/taxonomy.mjs.",
+  "mainCategories": 6,
+  "categories": [
+    {
+      "id": "mind",
+      "title": "Zihin ve Zekâ Gelişimi",
+      "archived": false,
+      "lessons": 9,
+      "status": {
+        "draft": 3,
+        "source_checked": 6
+      },
+      "topics": [
+        {
+          "id": "mind-logic",
+          "title": "Mantık ve akıl yürütme",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "mind-memory",
+          "title": "Hafıza teknikleri",
+          "lessons": 2,
+          "status": {
+            "source_checked": 2
+          }
+        },
+        {
+          "id": "mind-attention",
+          "title": "Dikkat ve odak",
+          "lessons": 2,
+          "status": {
+            "source_checked": 2
+          }
+        },
+        {
+          "id": "mind-problem",
+          "title": "Problem çözme",
+          "lessons": 1,
+          "status": {
+            "draft": 1
+          }
+        },
+        {
+          "id": "mind-learning",
+          "title": "Öğrenmeyi öğrenme",
+          "lessons": 2,
+          "status": {
+            "source_checked": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "Yabancı Diller",
+      "archived": false,
+      "lessons": 59,
+      "status": {
+        "draft": 59
+      },
+      "topics": [
+        {
+          "id": "lang-english",
+          "title": "İngilizce",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "lang-vocabulary",
+          "title": "Kelime bilgisi",
+          "lessons": 17,
+          "status": {
+            "draft": 17
+          }
+        },
+        {
+          "id": "lang-grammar",
+          "title": "Gramer",
+          "lessons": 4,
+          "status": {
+            "draft": 4
+          }
+        },
+        {
+          "id": "lang-conversation",
+          "title": "Günlük konuşmalar",
+          "lessons": 6,
+          "status": {
+            "draft": 6
+          }
+        },
+        {
+          "id": "lang-pronunciation",
+          "title": "Telaffuz",
+          "lessons": 3,
+          "status": {
+            "draft": 3
+          }
+        },
+        {
+          "id": "lang-business",
+          "title": "İş İngilizcesi",
+          "lessons": 27,
+          "status": {
+            "draft": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "title": "Genel Kültür",
+      "archived": false,
+      "lessons": 13,
+      "status": {
+        "draft": 13
+      },
+      "topics": [
+        {
+          "id": "cul-history",
+          "title": "Tarih",
+          "lessons": 3,
+          "status": {
+            "draft": 3
+          }
+        },
+        {
+          "id": "cul-geography",
+          "title": "Coğrafya",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "cul-science",
+          "title": "Bilim",
+          "lessons": 3,
+          "status": {
+            "draft": 3
+          }
+        },
+        {
+          "id": "cul-art",
+          "title": "Sanat",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "cul-events",
+          "title": "Önemli olaylar",
+          "lessons": 3,
+          "status": {
+            "draft": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "psychology",
+      "title": "Psikoloji ve İnsan Davranışları",
+      "archived": false,
+      "lessons": 11,
+      "status": {
+        "source_checked": 8,
+        "draft": 3
+      },
+      "topics": [
+        {
+          "id": "psy-biases",
+          "title": "Bilişsel yanlılıklar",
+          "lessons": 4,
+          "status": {
+            "source_checked": 3,
+            "draft": 1
+          }
+        },
+        {
+          "id": "psy-social",
+          "title": "Sosyal psikoloji",
+          "lessons": 2,
+          "status": {
+            "source_checked": 2
+          }
+        },
+        {
+          "id": "psy-cognitive",
+          "title": "Bilişsel psikoloji",
+          "lessons": 1,
+          "status": {
+            "source_checked": 1
+          }
+        },
+        {
+          "id": "psy-research",
+          "title": "Psikolojiyi doğru okumak",
+          "lessons": 2,
+          "status": {
+            "source_checked": 2
+          }
+        },
+        {
+          "id": "grw-psychology",
+          "title": "Öğrenme psikolojisi",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "philosophy",
+      "title": "Felsefe ve Eleştirel Düşünce",
+      "archived": false,
+      "lessons": 7,
+      "status": {
+        "draft": 7
+      },
+      "topics": [
+        {
+          "id": "phi-arguments",
+          "title": "Argüman analizi",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "phi-fallacies",
+          "title": "Safsatalar",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "phi-ethics",
+          "title": "Etik",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "phi-knowledge",
+          "title": "Bilgi felsefesi",
+          "lessons": 1,
+          "status": {
+            "draft": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "title": "İletişim ve Kişisel Gelişim",
+      "archived": false,
+      "lessons": 9,
+      "status": {
+        "draft": 9
+      },
+      "topics": [
+        {
+          "id": "grw-time",
+          "title": "Zaman yönetimi",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "grw-communication",
+          "title": "İletişim",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "grw-habits",
+          "title": "Alışkanlıklar",
+          "lessons": 2,
+          "status": {
+            "draft": 2
+          }
+        },
+        {
+          "id": "grw-productivity",
+          "title": "Verimlilik",
+          "lessons": 3,
+          "status": {
+            "draft": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "title": "Teknoloji (arşiv)",
+      "archived": true,
+      "lessons": 126,
+      "status": {
+        "draft": 126
+      },
+      "topics": [
+        {
+          "id": "tech-ai",
+          "title": "Yapay zekâ",
+          "lessons": 7,
+          "status": {
+            "draft": 7
+          }
+        },
+        {
+          "id": "tech-software",
+          "title": "Yazılım",
+          "lessons": 26,
+          "status": {
+            "draft": 26
+          }
+        },
+        {
+          "id": "tech-computer",
+          "title": "Bilgisayar",
+          "lessons": 9,
+          "status": {
+            "draft": 9
+          }
+        },
+        {
+          "id": "tech-internet",
+          "title": "İnternet",
+          "lessons": 33,
+          "status": {
+            "draft": 33
+          }
+        },
+        {
+          "id": "tech-security",
+          "title": "Siber güvenlik",
+          "lessons": 11,
+          "status": {
+            "draft": 11
+          }
+        },
+        {
+          "id": "tech-data",
+          "title": "Veri ve veritabanı",
+          "lessons": 13,
+          "status": {
+            "draft": 13
+          }
+        },
+        {
+          "id": "tech-mis",
+          "title": "Bilgi sistemleri (YBS)",
+          "lessons": 27,
+          "status": {
+            "draft": 27
+          }
+        }
+      ]
+    }
+  ]
+}

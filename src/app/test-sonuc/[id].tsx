@@ -38,7 +38,7 @@ export default function QuizResultScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Test sonucu' }} />
-      <View style={[styles.hero, { backgroundColor: colors.primary }, softShadow(colors.primary, isDark)]}>
+      <View style={[styles.hero, { backgroundColor: colors.primaryFill }, softShadow(colors.primaryFill, isDark)]}>
         <Caption color="rgba(255,255,255,0.85)" style={styles.bold}>{result.title}</Caption>
         <View style={styles.scoreRow}>
           <View style={styles.trophy}>

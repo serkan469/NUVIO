@@ -2,10 +2,10 @@
  * İçerik okuma servisi. Ekranlar içerik verisine yalnızca buradan ulaşır.
  */
 import type { Db, SqlValue } from '@/db/types';
-import type { Category, Flashcard, Lesson, Level, Question, Topic } from '@/types/content';
+import type { Category, ContentStatus, Flashcard, Lesson, Level, Question, Source, Topic } from '@/types/content';
 import { foldText, localDay } from './text';
 
-type CategoryRow = { id: string; title: string; description: string; color: string; sort_order: number };
+type CategoryRow = { id: string; title: string; description: string; color: string; sort_order: number; archived: number };
 type TopicRow = { id: string; category_id: string; title: string; description: string; sort_order: number };
 type LessonRow = {
   id: string;
@@ -18,6 +18,10 @@ type LessonRow = {
   sections_json: string;
   examples_json: string;
   sort_order: number;
+  content_status: ContentStatus;
+  origin: Lesson['origin'];
+  objective: string;
+  source_ids_json: string;
 };
 export type FlashcardRow = {
   id: string;
@@ -30,7 +34,14 @@ export type FlashcardRow = {
 };
 type QuestionRow = { id: string; lesson_id: string; prompt: string; choices_json: string; answer_index: number; explanation: string };
 
-const toCategory = (r: CategoryRow): Category => ({ id: r.id, title: r.title, description: r.description, color: r.color, order: r.sort_order });
+const toCategory = (r: CategoryRow): Category => ({
+  id: r.id,
+  title: r.title,
+  description: r.description,
+  color: r.color,
+  order: r.sort_order,
+  archived: r.archived === 1,
+});
 const toTopic = (r: TopicRow): Topic => ({ id: r.id, categoryId: r.category_id, title: r.title, description: r.description, order: r.sort_order });
 const toLesson = (r: LessonRow): Lesson => ({
   id: r.id,
@@ -43,6 +54,10 @@ const toLesson = (r: LessonRow): Lesson => ({
   sections: JSON.parse(r.sections_json),
   examples: JSON.parse(r.examples_json),
   order: r.sort_order,
+  contentStatus: r.content_status,
+  origin: r.origin,
+  objective: r.objective,
+  sourceIds: JSON.parse(r.source_ids_json),
 });
 export const toFlashcard = (r: FlashcardRow): Flashcard => ({
   id: r.id,
@@ -62,7 +77,10 @@ const toQuestion = (r: QuestionRow): Question => ({
   explanation: r.explanation,
 });
 
-const LESSON_COLS = 'l.id, l.topic_id, l.title, l.summary, l.level, l.minutes, l.source, l.sections_json, l.examples_json, l.sort_order';
+const LESSON_COLS =
+  'l.id, l.topic_id, l.title, l.summary, l.level, l.minutes, l.source, l.sections_json, l.examples_json, l.sort_order, l.content_status, l.origin, l.objective, l.source_ids_json';
+/** Arşivlenmemiş kategorilere ait dersler (gezinme, öneri ve rastgele seçimler için) */
+export const ACTIVE_LESSON = 'l.topic_id IN (SELECT t2.id FROM topics t2 JOIN categories c2 ON c2.id = t2.category_id WHERE c2.archived = 0)';
 export const FLASHCARD_COLS = 'f.id, f.lesson_id, f.front, f.back, f.detail, f.phonetic, f.example';
 
 export interface CategorySummary extends Category {
@@ -70,12 +88,13 @@ export interface CategorySummary extends Category {
   lessonCount: number;
 }
 
-export async function getCategories(db: Db): Promise<CategorySummary[]> {
+/** Ana kategoriler; arşivlenmiş kategoriler yalnızca istenirse gelir */
+export async function getCategories(db: Db, includeArchived = false): Promise<CategorySummary[]> {
   const rows = await db.getAllAsync<CategoryRow & { topic_count: number; lesson_count: number }>(
     `SELECT c.*, 
             (SELECT COUNT(*) FROM topics t WHERE t.category_id = c.id) AS topic_count,
             (SELECT COUNT(*) FROM lessons l JOIN topics t ON t.id = l.topic_id WHERE t.category_id = c.id) AS lesson_count
-     FROM categories c ORDER BY c.sort_order`,
+     FROM categories c ${includeArchived ? '' : 'WHERE c.archived = 0'} ORDER BY c.sort_order`,
     [],
   );
   return rows.map((r) => ({ ...toCategory(r), topicCount: r.topic_count, lessonCount: r.lesson_count }));
@@ -97,7 +116,7 @@ export async function getTopics(db: Db, categoryId?: string): Promise<TopicSumma
             (SELECT COUNT(*) FROM lessons l WHERE l.topic_id = t.id) AS lesson_count,
             (SELECT COUNT(*) FROM lessons l JOIN user_progress p ON p.lesson_id = l.id
                WHERE l.topic_id = t.id AND p.status = 'completed') AS completed_count
-     FROM topics t ${categoryId ? 'WHERE t.category_id = ?' : ''} ORDER BY t.sort_order`,
+     FROM topics t ${categoryId ? 'WHERE t.category_id = ?' : 'WHERE t.category_id IN (SELECT id FROM categories WHERE archived = 0)'} ORDER BY t.sort_order`,
     categoryId ? [categoryId] : [],
   );
   return rows.map((r) => ({ ...toTopic(r), lessonCount: r.lesson_count, completedCount: r.completed_count }));
@@ -147,6 +166,8 @@ export async function getLessons(db: Db, filter: LessonFilter = {}): Promise<Les
     where.push('l.topic_id IN (SELECT id FROM topics WHERE category_id = ?)');
     params.push(filter.categoryId);
   }
+  // Belirli bir konu/kategori istenmediyse arşivlenmiş kategorinin dersleri listelenmez
+  if (!filter.topicId && !filter.categoryId) where.push(ACTIVE_LESSON);
   if (filter.level) {
     where.push('l.level = ?');
     params.push(filter.level);
@@ -209,7 +230,7 @@ export async function getRandomQuestions(db: Db, scope: { categoryId?: string; t
     ? 'WHERE q.lesson_id IN (SELECT id FROM lessons WHERE topic_id = ?)'
     : scope.categoryId
       ? 'WHERE q.lesson_id IN (SELECT l.id FROM lessons l JOIN topics t ON t.id = l.topic_id WHERE t.category_id = ?)'
-      : '';
+      : `WHERE q.lesson_id IN (SELECT l.id FROM lessons l WHERE ${ACTIVE_LESSON})`;
   const params = scope.topicId ? [scope.topicId] : scope.categoryId ? [scope.categoryId] : [];
   const rows = await db.getAllAsync<QuestionRow>(`SELECT q.* FROM questions q ${where} ORDER BY RANDOM() LIMIT ?`, [...params, count]);
   return rows.map(toQuestion);
@@ -227,7 +248,7 @@ export async function getQuestionsByIds(db: Db, ids: string[]): Promise<Question
  * Aynı gün içinde her açılışta aynı ders gelir.
  */
 export async function getLessonOfTheDay(db: Db, now: number = Date.now()): Promise<LessonSummary | null> {
-  const rows = await db.getAllAsync<{ id: string }>("SELECT id FROM lessons WHERE source = 'original' ORDER BY sort_order", []);
+  const rows = await db.getAllAsync<{ id: string }>(`SELECT l.id FROM lessons l WHERE l.source = 'original' AND ${ACTIVE_LESSON} ORDER BY l.sort_order`, []);
   if (!rows.length) return null;
   const day = localDay(now);
   let h = 0;
@@ -240,13 +261,14 @@ export async function getLessonOfTheDay(db: Db, now: number = Date.now()): Promi
 export async function getRecommendations(db: Db, limit = 3): Promise<LessonSummary[]> {
   const fav = await db.getFirstAsync<{ category_id: string }>(
     `SELECT t.category_id FROM user_progress p JOIN lessons l ON l.id = p.lesson_id JOIN topics t ON t.id = l.topic_id
+     JOIN categories c ON c.id = t.category_id WHERE c.archived = 0
      GROUP BY t.category_id ORDER BY COUNT(*) DESC LIMIT 1`,
     [],
   );
   const rows = await db.getAllAsync<LessonSummaryRow>(
     `${SUMMARY_SELECT}
      JOIN topics t ON t.id = l.topic_id
-     WHERE p.lesson_id IS NULL
+     WHERE p.lesson_id IS NULL AND ${ACTIVE_LESSON}
      ORDER BY CASE WHEN t.category_id = ? THEN 0 ELSE 1 END,
               CASE l.level WHEN 'beginner' THEN 0 WHEN 'intermediate' THEN 1 ELSE 2 END,
               CASE WHEN l.source = 'original' THEN 0 ELSE 1 END,
@@ -260,6 +282,54 @@ export async function getRecommendations(db: Db, limit = 3): Promise<LessonSumma
 export async function getTopicSearch(db: Db, query: string): Promise<Topic[]> {
   const q = foldText(query);
   if (!q) return [];
-  const rows = await db.getAllAsync<TopicRow>('SELECT * FROM topics ORDER BY sort_order', []);
+  const rows = await db.getAllAsync<TopicRow>(
+    'SELECT t.* FROM topics t JOIN categories c ON c.id = t.category_id WHERE c.archived = 0 ORDER BY t.sort_order',
+    [],
+  );
   return rows.filter((r) => foldText(`${r.title} ${r.description}`).includes(q)).map(toTopic);
+}
+
+type SourceRow = {
+  id: string;
+  type: string;
+  title: string;
+  authors: string;
+  year: number | null;
+  venue: string;
+  doi: string | null;
+  url: string | null;
+  license: string;
+  usage: Source['usage'];
+  check_status: string;
+};
+
+/** Dersin kaynakları (kaynak kataloğu sırasıyla değil, dersteki sırayla) */
+export async function getSources(db: Db, ids: string[]): Promise<Source[]> {
+  if (!ids.length) return [];
+  const rows = await db.getAllAsync<SourceRow>(`SELECT * FROM sources WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
+  const byId = new Map(
+    rows.map((r) => [
+      r.id,
+      {
+        id: r.id,
+        type: r.type,
+        title: r.title,
+        authors: r.authors,
+        year: r.year,
+        venue: r.venue,
+        ...(r.doi ? { doi: r.doi } : {}),
+        ...(r.url ? { url: r.url } : {}),
+        license: r.license,
+        usage: r.usage,
+        check: r.check_status,
+      } satisfies Source,
+    ]),
+  );
+  return ids.map((id) => byId.get(id)).filter((x): x is Source => Boolean(x));
+}
+
+/** Kaynağın açılabilir bağlantısı (DOI varsa doi.org) */
+export function sourceLink(s: Source): string | null {
+  if (s.doi) return `https://doi.org/${s.doi}`;
+  return s.url ?? null;
 }

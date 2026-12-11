@@ -16,7 +16,10 @@ export interface Palette {
   text2: string;
   /** Birincil (mor) zemin üzerindeki yazı */
   onInk: string;
+  /** Metin, bağlantı ve vurgu moru (zemine göre AA kontrastlı) */
   primary: string;
+  /** Beyaz yazı taşıyan mor dolgu: düğme, seçili hap, kahraman kart (beyazla ~6,1:1) */
+  primaryFill: string;
   secondary: string;
   /** Hafif görsel vurgu (lavanta) */
   accentSoft: string;
@@ -33,58 +36,84 @@ export interface Palette {
   shadow: string;
 }
 
+/**
+ * Açık tema — ana kılavuzdaki başlangıç paleti:
+ * Primary #8B6BCB · Primary dark #7050AF · Primary light #F0EAFB · Background #FAF9FC ·
+ * Surface #FFFFFF · Text #252331 · Secondary text #777383 · Border #EAE7F0.
+ *
+ * Erişilebilirlik notu: #8B6BCB beyaz zeminde ~4,15:1 kontrast verir; normal boyutlu metin için
+ * WCAG AA (4,5:1) eşiğinin altındadır. Bu yüzden düğme dolgusu ve metin bağlantılarında
+ * (`primary`) Primary dark #7050AF (~6,1:1) kullanılır; #8B6BCB (`secondary`) ikon, grafik ve
+ * ilerleme çubuğu gibi metin dışı vurgularda kullanılır.
+ */
 export const light: Palette = {
-  bg: '#F8FAFC',
+  bg: '#FAF9FC',
   card: '#FFFFFF',
-  surface2: '#F1EEF9',
-  primarySoft: '#EFE9FD',
-  text: '#211A3A',
-  text2: '#6B6680',
+  surface2: '#F4F1F9',
+  primarySoft: '#F0EAFB',
+  text: '#252331',
+  text2: '#6E6A7B',
   onInk: '#FFFFFF',
-  primary: '#7C3AED',
-  secondary: '#A855F7',
-  accentSoft: '#C4B5FD',
-  accent: '#7C3AED',
-  gold: '#F5B82E',
-  border: '#EEEAF7',
-  success: '#22A06B',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
-  shadow: '#2A1A5E',
+  primary: '#7050AF',
+  primaryFill: '#7050AF',
+  secondary: '#8B6BCB',
+  accentSoft: '#D9CCF2',
+  accent: '#7050AF',
+  gold: '#E8A93A',
+  border: '#EAE7F0',
+  success: '#1F8F5F',
+  warning: '#C77A0A',
+  danger: '#D93C3C',
+  info: '#2F6FD6',
+  shadow: '#3A2A66',
 };
 
-/** Aynı sistemin koyu karşılığı */
+/**
+ * Aynı sistemin koyu karşılığı. Koyu zeminde metin moru #A88BDD (kartta ~6,1:1); beyaz yazılı
+ * dolgularda yine #7050AF kullanılır (#8B6BCB beyazla yalnızca ~4,15:1 verir).
+ */
 export const dark: Palette = {
-  bg: '#100C1C',
-  card: '#1A1529',
-  surface2: '#251E39',
-  primarySoft: '#2A2045',
-  text: '#F3F0FA',
-  text2: '#A8A2BD',
+  bg: '#121019',
+  card: '#1C1926',
+  surface2: '#262232',
+  primarySoft: '#2C2540',
+  text: '#F2F0F7',
+  text2: '#A9A4B8',
   onInk: '#FFFFFF',
-  primary: '#8B5CF6',
-  secondary: '#B57BFA',
-  accentSoft: '#5B4A8A',
-  accent: '#C4B5FD',
-  gold: '#F7C548',
-  border: '#2C2542',
-  success: '#2FBF7F',
-  warning: '#F7B23B',
-  danger: '#F87171',
-  info: '#60A5FA',
+  primary: '#A88BDD',
+  primaryFill: '#7050AF',
+  secondary: '#8B6BCB',
+  accentSoft: '#4D4170',
+  accent: '#C9B7EE',
+  gold: '#F0BE5A',
+  border: '#2E2A3B',
+  success: '#3CC48A',
+  warning: '#F0A93B',
+  danger: '#F27A7A',
+  info: '#6EA2F2',
   shadow: '#000000',
 };
 
 /** Kategori renkleri: ayırt edilebilir ve kontrollü (ikon kutusu ve ilerleme çubukları) */
 const CATEGORY: Record<string, { light: string; dark: string; icon: CategoryIcon }> = {
-  languages: { light: '#3B82F6', dark: '#60A5FA', icon: 'language-outline' },
-  technology: { light: '#7C3AED', dark: '#A78BFA', icon: 'laptop-outline' },
-  culture: { light: '#E59A0B', dark: '#F7B23B', icon: 'earth-outline' },
-  growth: { light: '#22A06B', dark: '#34D399', icon: 'leaf-outline' },
+  mind: { light: '#7050AF', dark: '#A88BDD', icon: 'bulb-outline' },
+  languages: { light: '#2F6FD6', dark: '#6EA2F2', icon: 'language-outline' },
+  culture: { light: '#B7770A', dark: '#F0B048', icon: 'earth-outline' },
+  psychology: { light: '#C2456A', dark: '#EE8AA8', icon: 'happy-outline' },
+  philosophy: { light: '#0E8584', dark: '#4FC9C5', icon: 'chatbubbles-outline' },
+  growth: { light: '#1F8F5F', dark: '#3CC48A', icon: 'leaf-outline' },
+  technology: { light: '#6E6A7B', dark: '#A9A4B8', icon: 'archive-outline' },
 };
 
-export type CategoryIcon = 'language-outline' | 'laptop-outline' | 'earth-outline' | 'leaf-outline' | 'albums-outline';
+export type CategoryIcon =
+  | 'bulb-outline'
+  | 'language-outline'
+  | 'earth-outline'
+  | 'happy-outline'
+  | 'chatbubbles-outline'
+  | 'leaf-outline'
+  | 'archive-outline'
+  | 'albums-outline';
 
 export function categoryStyle(id: string, isDark: boolean): { color: string; icon: CategoryIcon } {
   const c = CATEGORY[id];

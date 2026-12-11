@@ -3,7 +3,6 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
-import { BrandMark } from '@/components/Logo';
 import { DB_NAME, initDatabase } from '@/db';
 import { AppThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import { dark, light } from '@/theme/tokens';
@@ -34,6 +33,7 @@ function RootStack() {
         <Stack.Screen name="gecmis" options={{ title: 'Öğrenme geçmişi' }} />
         <Stack.Screen name="hakkinda" options={{ title: 'Hakkında' }} />
         <Stack.Screen name="veri" options={{ title: 'Veri ve gizlilik' }} />
+        <Stack.Screen name="hosgeldin" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="+not-found" options={{ title: 'Bulunamadı' }} />
       </Stack>
     </>
@@ -45,8 +45,7 @@ function Boot() {
   const c = useColorScheme() === 'dark' ? dark : light;
   return (
     <View style={[styles.boot, { backgroundColor: c.bg }]}>
-      <BrandMark size={72} />
-      <Text style={[styles.word, { color: c.text }]}>Nuvio</Text>
+      <Text accessibilityRole="header" style={[styles.brand, { color: c.primary }]}>Nuvio</Text>
       <ActivityIndicator color={c.primary} />
       <Text style={[styles.note, { color: c.text2 }]}>İçerik hazırlanıyor…</Text>
     </View>
@@ -60,7 +59,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     <View style={[styles.boot, { backgroundColor: c.bg }]}>
       <Text style={[styles.word, { color: c.text }]}>Bir sorun oluştu</Text>
       <Text style={[styles.note, { color: c.text2 }]}>{error.message}</Text>
-      <Pressable accessibilityRole="button" onPress={retry} style={[styles.retry, { backgroundColor: c.primary }]}>
+      <Pressable accessibilityRole="button" onPress={retry} style={[styles.retry, { backgroundColor: c.primaryFill }]}>
         <Text style={{ color: c.onInk, fontWeight: '800' }}>Tekrar dene</Text>
       </Pressable>
     </View>
@@ -81,6 +80,7 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   boot: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 32 },
+  brand: { fontSize: 44, fontWeight: '800', letterSpacing: -1.4 },
   word: { fontSize: 26, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' },
   note: { fontSize: 14, textAlign: 'center' },
   retry: { marginTop: 8, borderRadius: 14, paddingHorizontal: 22, paddingVertical: 12 },

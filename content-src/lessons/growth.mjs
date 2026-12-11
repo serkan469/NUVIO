@@ -199,7 +199,7 @@ export default [
     ],
   },
   {
-    id: 'psy-2', topic: 'grw-psychology', level: 'intermediate', minutes: 4,
+    id: 'psy-2', topic: 'psy-biases', level: 'intermediate', minutes: 4,
     title: 'Doğrulama yanlılığı',
     summary: 'İnandığımızı destekleyen bilgiyi seçmek',
     sections: [
@@ -218,12 +218,13 @@ export default [
   },
   {
     id: 'psy-3', topic: 'grw-psychology', level: 'intermediate', minutes: 4,
+    sources: ['murre2015', 'cepeda2006'],
     title: 'Unutma eğrisi ve aralıklı tekrar',
     summary: 'Ebbinghaus\'tan bugüne',
     sections: [
       ['Ebbinghaus', 'Hermann Ebbinghaus 1885\'te yayımladığı bellek çalışmasında anlamsız hecelerle kendi üzerinde deneyler yaptı ve öğrenilen bilginin tekrar edilmezse zamanla hızla unutulduğunu gösteren "unutma eğrisi"ni tanımladı.'],
       ['Aralıklı tekrar', 'Tekrarlar zamana yayıldığında, aynı sürede art arda yapılan tekrarlara göre bilgi genellikle daha kalıcı olur. Buna aralık etkisi (spacing effect) denir ve birçok çalışmada tekrarlanmış bir bulgudur.'],
-      ['LEXICON\'da', 'Bir kartta "Tekrar etmeliyim" dediğinde kart kısa süre sonra tekrar karşına çıkar; "Biliyorum" dedikçe aradaki süre uzar.'],
+      ['Nuvio\'da', 'Bir kartta "Tekrar" dediğinde kart kısa süre sonra yeniden karşına çıkar; "İyi" ya da "Kolay" dedikçe aradaki süre uzar.'],
     ],
     examples: ['1. gün öğren → 2. gün tekrar → 4. gün → 1 hafta → 2–3 hafta'],
     cards: [

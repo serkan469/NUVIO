@@ -26,7 +26,7 @@ export function LessonRow({ lesson, caption }: { lesson: LessonSummary; caption?
       <View style={styles.top}>
         <LevelBadge level={lesson.level} />
         {lesson.status === 'completed' ? <Badge text="Tamamlandı" color={colors.success} filled /> : null}
-        {lesson.status === 'started' ? <Badge text="Devam ediyor" color={colors.secondary} /> : null}
+        {lesson.status === 'started' ? <Badge text="Devam ediyor" color={colors.primary} /> : null}
       </View>
       <Heading>{lesson.title}</Heading>
       <Body numberOfLines={2}>{lesson.summary}</Body>

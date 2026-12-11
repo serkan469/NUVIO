@@ -5,10 +5,15 @@
  */
 
 export const CATEGORIES = [
-  { id: 'languages', title: 'Yabancı Diller', description: 'İngilizce kelime, gramer, konuşma ve telaffuz', color: '#0044FF' },
-  { id: 'technology', title: 'Teknoloji', description: 'Yapay zekâ, yazılım, bilgisayar, internet ve güvenlik', color: '#141413' },
-  { id: 'culture', title: 'Genel Kültür', description: 'Tarih, coğrafya, bilim, sanat ve önemli olaylar', color: '#FF4500' },
-  { id: 'growth', title: 'Kişisel Gelişim', description: 'Zaman yönetimi, iletişim, alışkanlıklar ve psikoloji', color: '#1DB954' },
+  { id: 'mind', title: 'Zihin ve Zekâ Gelişimi', description: 'Mantık, hafıza, dikkat, problem çözme ve öğrenmeyi öğrenme', color: '#8B6BCB' },
+  { id: 'languages', title: 'Yabancı Diller', description: 'Kelime, dil bilgisi, konuşma ve telaffuz', color: '#3B82F6' },
+  { id: 'culture', title: 'Genel Kültür', description: 'Tarih, coğrafya, sanat ve dünyayı değiştiren olaylar', color: '#E59A0B' },
+  { id: 'psychology', title: 'Psikoloji ve İnsan Davranışları', description: 'Algı, hafıza, karar verme ve sosyal davranış (eğitim amaçlı)', color: '#E0567A' },
+  { id: 'philosophy', title: 'Felsefe ve Eleştirel Düşünce', description: 'Argümanlar, safsatalar, etik ve bilgi felsefesi', color: '#0EA5A4' },
+  { id: 'growth', title: 'İletişim ve Kişisel Gelişim', description: 'Dinleme, geri bildirim, zaman yönetimi ve alışkanlıklar', color: '#22A06B' },
+  // Arşiv: ana 6 kategorinin dışında kalan eski içerik. Gezinmede, keşfette ve günlük planda görünmez;
+  // kullanıcının bu içerikteki ilerlemesi, kayıtlı kartları ve tekrarları korunur.
+  { id: 'technology', title: 'Teknoloji (arşiv)', description: 'Önceki sürümden kalan yazılım, ağ, güvenlik ve YBS terimleri', color: '#6B6680', archived: true },
 ];
 
 /** Alt konular (uygulamada "alt kategori") */
@@ -34,12 +39,28 @@ export const TOPICS = [
   { id: 'cul-science', categoryId: 'culture', title: 'Bilim', description: 'Buluşlar ve temel kavramlar' },
   { id: 'cul-art', categoryId: 'culture', title: 'Sanat', description: 'Akımlar ve ustalar' },
   { id: 'cul-events', categoryId: 'culture', title: 'Önemli olaylar', description: 'Dünyayı değiştiren anlar' },
-  // Kişisel gelişim
+  // Zihin ve zekâ gelişimi
+  { id: 'mind-logic', categoryId: 'mind', title: 'Mantık ve akıl yürütme', description: 'Tümdengelim, tümevarım ve geçerli çıkarım' },
+  { id: 'mind-memory', categoryId: 'mind', title: 'Hafıza teknikleri', description: 'Gruplama, hafıza sarayı ve aktif hatırlama' },
+  { id: 'mind-attention', categoryId: 'mind', title: 'Dikkat ve odak', description: 'Seçici dikkat ve görev değiştirmenin bedeli' },
+  { id: 'mind-problem', categoryId: 'mind', title: 'Problem çözme', description: 'Problemi anlamak, plan yapmak ve geriye bakmak' },
+  { id: 'mind-learning', categoryId: 'mind', title: 'Öğrenmeyi öğrenme', description: 'Üstbiliş, aralıklı tekrar ve kendini sınama' },
+  // Psikoloji ve insan davranışları
+  { id: 'psy-biases', categoryId: 'psychology', title: 'Bilişsel yanlılıklar', description: 'Doğrulama yanlılığı, çapa ve halo etkisi' },
+  { id: 'psy-social', categoryId: 'psychology', title: 'Sosyal psikoloji', description: 'Uyma, seyirci etkisi ve grup davranışı' },
+  { id: 'psy-cognitive', categoryId: 'psychology', title: 'Bilişsel psikoloji', description: 'Algı, dikkat ve hafızanın sınırları' },
+  { id: 'psy-research', categoryId: 'psychology', title: 'Psikolojiyi doğru okumak', description: 'Korelasyon, nedensellik ve yaygın mitler' },
+  // Felsefe ve eleştirel düşünce
+  { id: 'phi-arguments', categoryId: 'philosophy', title: 'Argüman analizi', description: 'Öncül, sonuç, geçerlilik ve sağlamlık' },
+  { id: 'phi-fallacies', categoryId: 'philosophy', title: 'Safsatalar', description: 'Kişiye saldırı, saman adam, yanlış ikilem' },
+  { id: 'phi-ethics', categoryId: 'philosophy', title: 'Etik', description: 'Faydacılık, ödev etiği ve erdem etiği' },
+  { id: 'phi-knowledge', categoryId: 'philosophy', title: 'Bilgi felsefesi', description: 'Bilgi nedir? Gerekçelendirme ve Gettier' },
+  // İletişim ve kişisel gelişim
   { id: 'grw-time', categoryId: 'growth', title: 'Zaman yönetimi', description: 'Önceliklendirme ve odak teknikleri' },
   { id: 'grw-communication', categoryId: 'growth', title: 'İletişim', description: 'Dinleme ve geri bildirim' },
   { id: 'grw-habits', categoryId: 'growth', title: 'Alışkanlıklar', description: 'Alışkanlık nasıl oluşur, nasıl sürer' },
   { id: 'grw-productivity', categoryId: 'growth', title: 'Verimlilik', description: 'Daha az dağılarak daha çok iş' },
-  { id: 'grw-psychology', categoryId: 'growth', title: 'Psikoloji', description: 'Zihniyet, önyargılar ve öğrenme' },
+  { id: 'grw-psychology', categoryId: 'psychology', title: 'Öğrenme psikolojisi', description: 'Zihniyet, motivasyon ve öğrenme' },
 ];
 
 /**

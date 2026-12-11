@@ -2,10 +2,10 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
-/** Seçim hapı: aktifken mavi dolgu */
+/** Seçim hapı: aktifken mor dolgu, beyaz yazı */
 export function Chip({ title, active, onPress, color }: { title: string; active?: boolean; onPress?: () => void; color?: string }) {
   const { colors } = useAppTheme();
-  const tint = color ?? colors.primary;
+  const tint = color ?? colors.primaryFill;
   return (
     <Pressable
       accessibilityRole="button"

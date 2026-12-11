@@ -1,6 +1,9 @@
 [
-  {"id":"languages","title":"Yabancı Diller","description":"İngilizce kelime, gramer, konuşma ve telaffuz","color":"#0044FF","order":1},
-  {"id":"technology","title":"Teknoloji","description":"Yapay zekâ, yazılım, bilgisayar, internet ve güvenlik","color":"#141413","order":2},
-  {"id":"culture","title":"Genel Kültür","description":"Tarih, coğrafya, bilim, sanat ve önemli olaylar","color":"#FF4500","order":3},
-  {"id":"growth","title":"Kişisel Gelişim","description":"Zaman yönetimi, iletişim, alışkanlıklar ve psikoloji","color":"#1DB954","order":4}
+  {"id":"mind","title":"Zihin ve Zekâ Gelişimi","description":"Mantık, hafıza, dikkat, problem çözme ve öğrenmeyi öğrenme","color":"#8B6BCB","archived":false,"order":1},
+  {"id":"languages","title":"Yabancı Diller","description":"Kelime, dil bilgisi, konuşma ve telaffuz","color":"#3B82F6","archived":false,"order":2},
+  {"id":"culture","title":"Genel Kültür","description":"Tarih, coğrafya, sanat ve dünyayı değiştiren olaylar","color":"#E59A0B","archived":false,"order":3},
+  {"id":"psychology","title":"Psikoloji ve İnsan Davranışları","description":"Algı, hafıza, karar verme ve sosyal davranış (eğitim amaçlı)","color":"#E0567A","archived":false,"order":4},
+  {"id":"philosophy","title":"Felsefe ve Eleştirel Düşünce","description":"Argümanlar, safsatalar, etik ve bilgi felsefesi","color":"#0EA5A4","archived":false,"order":5},
+  {"id":"growth","title":"İletişim ve Kişisel Gelişim","description":"Dinleme, geri bildirim, zaman yönetimi ve alışkanlıklar","color":"#22A06B","archived":false,"order":6},
+  {"id":"technology","title":"Teknoloji (arşiv)","description":"Önceki sürümden kalan yazılım, ağ, güvenlik ve YBS terimleri","color":"#6B6680","archived":true,"order":7}
 ]

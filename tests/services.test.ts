@@ -48,6 +48,34 @@ describe('şema ve göçler', () => {
     tmp.cleanup();
   });
 
+  test('2. sürüm verisi 3. sürüme kayıpsız taşınır (tekrar kayıtları dahil)', async () => {
+    const tmp = tempDbPath();
+    const db = new NodeDb(tmp.path);
+    db.raw.exec(MIGRATIONS[0]);
+    db.raw.exec(MIGRATIONS[1]);
+    db.raw.exec('PRAGMA user_version = 2');
+    db.raw.exec(`
+      INSERT INTO user_settings VALUES ('theme', 'dark');
+      INSERT INTO user_progress (lesson_id, status, started_at, last_opened_at) VALUES ('sec-2', 'started', ${T0}, ${T0});
+      INSERT INTO card_reviews VALUES ('daily-errand', 3, ${T0}, 4, 0, 'known', ${T0}), ('daily-appointment', 0, ${T0}, 1, 1, 'again', ${T0});
+    `);
+    assert.equal(await migrate(db), MIGRATIONS.length);
+    const rows = await db.getAllAsync<{ card_id: string; interval_days: number; last_grade: string; ease: number }>(
+      'SELECT card_id, interval_days, last_grade, ease FROM card_reviews ORDER BY card_id',
+      [],
+    );
+    assert.deepEqual(rows, [
+      { card_id: 'daily-appointment', interval_days: 0, last_grade: 'again', ease: 2.5 },
+      { card_id: 'daily-errand', interval_days: 7, last_grade: 'good', ease: 2.5 },
+    ]);
+    assert.equal((await getSettings(db)).theme, 'dark');
+    // arşivlenen kategorideki (Teknoloji) ilerleme silinmez
+    await seedContent(db, bundle);
+    assert.equal((await getLessonProgress(db, 'sec-2'))?.status, 'started');
+    db.close();
+    tmp.cleanup();
+  });
+
   test('1. sürüm verisi 2. sürüme kayıpsız taşınır', async () => {
     const tmp = tempDbPath();
     const db = new NodeDb(tmp.path);
@@ -131,14 +159,29 @@ describe('içerik servisi', () => {
   before(async () => (ctx = await freshDb()));
   after(() => ctx.cleanup());
 
-  test('4 ana kategori ve istenen örnek alt kategoriler veriden gelir', async () => {
+  test('yalnızca 6 ana kategori görünür; eski kategori arşivde korunur', async () => {
     const cats = await getCategories(ctx.db);
-    assert.deepEqual(cats.map((c) => c.title), ['Yabancı Diller', 'Teknoloji', 'Genel Kültür', 'Kişisel Gelişim']);
+    assert.deepEqual(cats.map((c) => c.title), [
+      'Zihin ve Zekâ Gelişimi',
+      'Yabancı Diller',
+      'Genel Kültür',
+      'Psikoloji ve İnsan Davranışları',
+      'Felsefe ve Eleştirel Düşünce',
+      'İletişim ve Kişisel Gelişim',
+    ]);
+    for (const banned of ['Bilim ve Keşif', 'Strateji ve Taktik', 'Teknoloji']) assert.ok(!cats.some((c) => c.title.startsWith(banned)));
+    const all = await getCategories(ctx.db, true);
+    assert.equal(all.length, 7);
+    assert.ok(all.find((c) => c.id === 'technology')?.archived);
+    // Arşivdeki dersler kategori sayfasından hâlâ açılabilir
+    assert.ok((await getLessons(ctx.db, { categoryId: 'technology' })).length > 0);
     const expected: Record<string, string[]> = {
+      mind: ['Mantık ve akıl yürütme', 'Hafıza teknikleri', 'Dikkat ve odak', 'Problem çözme', 'Öğrenmeyi öğrenme'],
       languages: ['İngilizce', 'Kelime bilgisi', 'Gramer', 'Günlük konuşmalar', 'Telaffuz'],
-      technology: ['Yapay zekâ', 'Yazılım', 'Bilgisayar', 'İnternet', 'Siber güvenlik'],
-      culture: ['Tarih', 'Coğrafya', 'Bilim', 'Sanat', 'Önemli olaylar'],
-      growth: ['Zaman yönetimi', 'İletişim', 'Alışkanlıklar', 'Verimlilik', 'Psikoloji'],
+      culture: ['Tarih', 'Coğrafya', 'Sanat', 'Önemli olaylar'],
+      psychology: ['Bilişsel yanlılıklar', 'Sosyal psikoloji', 'Bilişsel psikoloji', 'Öğrenme psikolojisi'],
+      philosophy: ['Argüman analizi', 'Safsatalar', 'Etik', 'Bilgi felsefesi'],
+      growth: ['Zaman yönetimi', 'İletişim', 'Alışkanlıklar', 'Verimlilik'],
     };
     for (const [cat, titles] of Object.entries(expected)) {
       const topics = (await getTopics(ctx.db, cat)).map((t) => t.title);
@@ -157,11 +200,13 @@ describe('içerik servisi', () => {
   });
 
   test('arama Türkçe harf ve aksan farkını gözetmez', async () => {
-    const a = await getLessons(ctx.db, { query: 'guvenlik' });
-    const b = await getLessons(ctx.db, { query: 'GÜVENLİK' });
+    const a = await getLessons(ctx.db, { query: 'dogrulama yanliligi' });
+    const b = await getLessons(ctx.db, { query: 'DOĞRULAMA YANLILIĞI' });
     assert.ok(a.length > 0);
     assert.deepEqual(a.map((l) => l.id), b.map((l) => l.id));
-    const term = await getLessons(ctx.db, { query: 'phishing' });
+    // Genel arama arşivlenmiş kategoriyi göstermez, kategori içi arama gösterir
+    assert.equal((await getLessons(ctx.db, { query: 'phishing' })).length, 0);
+    const term = await getLessons(ctx.db, { query: 'phishing', categoryId: 'technology' });
     assert.ok(term.some((l) => l.id === 'sec-2'));
     assert.equal((await getLessons(ctx.db, { query: 'zzzxxyy-yok' })).length, 0);
     // SQL joker karakterleri metin olarak aranır
@@ -234,6 +279,32 @@ describe('kart sistemi', () => {
     assert.equal(s.box, 2);
     s = nextState(s, 'again', T0);
     assert.deepEqual([s.box, s.dueAt, s.lapses, s.reviews], [0, T0, 1, 3]);
+  });
+
+  test('SM-2: dört derece aralığı ve kolaylık katsayısını doğru değiştirir', () => {
+    const good1 = nextState(null, 'good', T0);
+    assert.deepEqual([good1.intervalDays, good1.ease], [1, 2.5]);
+    const good2 = nextState(good1, 'good', T0);
+    assert.equal(good2.intervalDays, 3);
+    const good3 = nextState(good2, 'good', T0);
+    assert.equal(good3.intervalDays, 7.5); // 3 × 2,5
+    const hard = nextState(good3, 'hard', T0);
+    assert.deepEqual([hard.intervalDays, hard.ease], [9, 2.35]);
+    const easy = nextState(null, 'easy', T0);
+    assert.deepEqual([easy.intervalDays, easy.ease, easy.dueAt], [4, 2.65, T0 + 4 * DAY]);
+    const again = nextState(good3, 'again', T0);
+    assert.deepEqual([again.intervalDays, again.dueAt, again.lapses, again.lastResult], [0, T0, 1, 'again']);
+    // katsayı 1,3'ün altına inmez, aralık 365 günü aşmaz
+    let s = nextState(null, 'good', T0);
+    for (let i = 0; i < 20; i++) s = nextState(s, 'again', T0);
+    assert.equal(s.ease, 1.3);
+    let e = nextState(null, 'easy', T0);
+    for (let i = 0; i < 10; i++) e = nextState(e, 'easy', T0);
+    assert.equal(e.intervalDays, 365);
+    // yanlış (Tekrar) bir kart, iyi bilinen karttan daha kısa aralıkla planlanır
+    assert.ok(nextState(good3, 'again', T0).dueAt < nextState(good3, 'hard', T0).dueAt);
+    assert.ok(nextState(good3, 'hard', T0).dueAt < nextState(good3, 'good', T0).dueAt);
+    assert.ok(nextState(good3, 'good', T0).dueAt < nextState(good3, 'easy', T0).dueAt);
   });
 
   test('tekrar edilecekler listesi ve öğrenilen sayısı', async () => {
@@ -412,7 +483,7 @@ describe('kalıcılık ve veri yönetimi', () => {
     assert.equal(sum.user_settings, 1); // yalnızca content_version kalır
     assert.equal((await getSettings(ctx.db)).theme, 'system');
     assert.equal(await seedContent(ctx.db, bundle), false);
-    assert.equal((await getCategories(ctx.db)).length, 4);
+    assert.equal((await getCategories(ctx.db)).length, 6);
     ctx.cleanup();
   });
 });

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nuvio/kaynak.schema.json",
+  "title": "Nuvio kaynak kaydı (content-src/sources.mjs)",
+  "type": "object",
+  "required": ["id", "type", "title", "license", "usage"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "type": { "enum": ["journal_article", "book", "encyclopedia", "open_textbook", "website"] },
+    "title": { "type": "string" },
+    "authors": { "type": "string" },
+    "year": { "type": "integer" },
+    "venue": { "type": "string" },
+    "doi": { "type": "string", "description": "DOI varsa scripts/verify-sources.mjs OpenAlex üzerinden başlık ve yılı denetler" },
+    "url": { "type": "string", "format": "uri" },
+    "license": { "enum": ["CC0", "CC-BY", "CC-BY-SA", "CC-BY-NC", "CC-BY-ND", "ALL-RIGHTS-RESERVED", "MIXED", "UNKNOWN"] },
+    "usage": { "enum": ["reference_only"], "description": "reference_only: yalnızca atıf; metin kopyalanmaz, kendi cümlelerimizle yazılır" },
+    "note": { "type": "string" }
+  }
+}

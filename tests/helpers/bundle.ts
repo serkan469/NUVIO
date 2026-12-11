@@ -14,5 +14,6 @@ export function loadBundle(): ContentBundle {
     lessons: read('lessons'),
     flashcards: read('flashcards'),
     questions: read('questions'),
+    sources: read('sources'),
   };
 }

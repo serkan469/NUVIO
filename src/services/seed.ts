@@ -43,8 +43,8 @@ export async function seedContent(db: Db, bundle: ContentBundle): Promise<boolea
     await upsert(
       db,
       'categories',
-      ['id', 'title', 'description', 'color', 'sort_order', 'content_version'],
-      bundle.categories.map((c) => [c.id, c.title, c.description, c.color, c.order, v]),
+      ['id', 'title', 'description', 'color', 'sort_order', 'archived', 'content_version'],
+      bundle.categories.map((c) => [c.id, c.title, c.description, c.color, c.order, c.archived ? 1 : 0, v]),
     );
     await upsert(
       db,
@@ -55,7 +55,7 @@ export async function seedContent(db: Db, bundle: ContentBundle): Promise<boolea
     await upsert(
       db,
       'lessons',
-      ['id', 'topic_id', 'title', 'summary', 'level', 'minutes', 'source', 'sections_json', 'examples_json', 'search_text', 'sort_order', 'content_version'],
+      ['id', 'topic_id', 'title', 'summary', 'level', 'minutes', 'source', 'sections_json', 'examples_json', 'search_text', 'sort_order', 'content_status', 'origin', 'objective', 'source_ids_json', 'content_version'],
       bundle.lessons.map((l) => [
         l.id,
         l.topicId,
@@ -68,6 +68,10 @@ export async function seedContent(db: Db, bundle: ContentBundle): Promise<boolea
         JSON.stringify(l.examples),
         foldText([l.title, l.summary, ...l.sections.map((s) => `${s.heading} ${s.body}`), ...(textByLesson.get(l.id) ?? [])].join(' ')),
         l.order,
+        l.contentStatus,
+        l.origin,
+        l.objective,
+        JSON.stringify(l.sourceIds),
         v,
       ]),
     );
@@ -83,6 +87,13 @@ export async function seedContent(db: Db, bundle: ContentBundle): Promise<boolea
       ['id', 'lesson_id', 'prompt', 'choices_json', 'answer_index', 'explanation', 'sort_order', 'content_version'],
       bundle.questions.map((q, i) => [q.id, q.lessonId, q.prompt, JSON.stringify(q.choices), q.answerIndex, q.explanation, i, v]),
     );
+    await upsert(
+      db,
+      'sources',
+      ['id', 'type', 'title', 'authors', 'year', 'venue', 'doi', 'url', 'license', 'usage', 'check_status', 'content_version'],
+      bundle.sources.map((s) => [s.id, s.type, s.title, s.authors, s.year ?? null, s.venue, s.doi ?? null, s.url ?? null, s.license, s.usage, s.check, v]),
+    );
+    await db.runAsync('DELETE FROM sources WHERE content_version <> ?', [v]);
     // Pakette artık bulunmayan yerleşik içerik (çocuktan ebeveyne doğru)
     await db.runAsync('DELETE FROM questions WHERE content_version <> ?', [v]);
     await db.runAsync('DELETE FROM flashcards WHERE is_custom = 0 AND content_version <> ?', [v]);

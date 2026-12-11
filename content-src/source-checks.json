@@ -1,0 +1,239 @@
+{
+  "miller1956": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2579555219",
+    "foundTitle": "The magical number seven, plus or minus two: Some limits on our capacity for processing information.",
+    "foundYear": 1956,
+    "checkedAt": "2026-12-11"
+  },
+  "cowan2001": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2166667242",
+    "foundTitle": "The magical number 4 in short-term memory: A reconsideration of mental storage capacity",
+    "foundYear": 2001,
+    "checkedAt": "2026-12-11"
+  },
+  "dresler2017": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2594708189",
+    "foundTitle": "Mnemonic Training Reshapes Brain Networks to Support Superior Memory",
+    "foundYear": 2017,
+    "checkedAt": "2026-12-11"
+  },
+  "roediger2006": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2163569782",
+    "foundTitle": "Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention",
+    "foundYear": 2006,
+    "checkedAt": "2026-12-11"
+  },
+  "cepeda2006": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2049428464",
+    "foundTitle": "Distributed practice in verbal recall tasks: A review and quantitative synthesis.",
+    "foundYear": 2006,
+    "checkedAt": "2026-12-11"
+  },
+  "dunlosky2013": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2126180793",
+    "foundTitle": "Improving Students’ Learning With Effective Learning Techniques: Promising Directions From Cognitive and Educational Psychology",
+    "foundYear": 2013,
+    "checkedAt": "2026-12-11"
+  },
+  "flavell1979": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2093950336",
+    "foundTitle": "Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry.",
+    "foundYear": 1979,
+    "checkedAt": "2026-12-11"
+  },
+  "murre2015": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1933687796",
+    "foundTitle": "Replication and Analysis of Ebbinghaus’ Forgetting Curve",
+    "foundYear": 2015,
+    "checkedAt": "2026-12-11"
+  },
+  "cherry1953": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1991139021",
+    "foundTitle": "Some Experiments on the Recognition of Speech, with One and with Two Ears",
+    "foundYear": 1953,
+    "checkedAt": "2026-12-11"
+  },
+  "simons1999": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2056046632",
+    "foundTitle": "Gorillas in Our Midst: Sustained Inattentional Blindness for Dynamic Events",
+    "foundYear": 1999,
+    "checkedAt": "2026-12-11"
+  },
+  "rubinstein2001": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2097134296",
+    "foundTitle": "Executive control of cognitive processes in task switching.",
+    "foundYear": 2001,
+    "checkedAt": "2026-12-11"
+  },
+  "polya1945": {
+    "status": "not_checkable",
+    "reason": "DOI yok (kitap)",
+    "checkedAt": "2026-12-11"
+  },
+  "wason1960": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1986776260",
+    "foundTitle": "On the Failure to Eliminate Hypotheses in a Conceptual Task",
+    "foundYear": 1960,
+    "checkedAt": "2026-12-11"
+  },
+  "tversky1974": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W4292157289",
+    "foundTitle": "Judgment under Uncertainty: Heuristics and Biases",
+    "foundYear": 1974,
+    "checkedAt": "2026-12-11"
+  },
+  "kahneman1979": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W3011865677",
+    "foundTitle": "Prospect Theory: An Analysis of Decision under Risk",
+    "foundYear": 1979,
+    "checkedAt": "2026-12-11"
+  },
+  "thorndike1920": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2008535554",
+    "foundTitle": "A constant error in psychological ratings.",
+    "foundYear": 1920,
+    "checkedAt": "2026-12-11"
+  },
+  "nisbett1977": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2008037924",
+    "foundTitle": "The halo effect: Evidence for unconscious alteration of judgments.",
+    "foundYear": 1977,
+    "checkedAt": "2026-12-11"
+  },
+  "asch1956": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2063597719",
+    "foundTitle": "Studies of independence and conformity: I. A minority of one against a unanimous majority.",
+    "foundYear": 1956,
+    "checkedAt": "2026-12-11"
+  },
+  "darley1968": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2171602877",
+    "foundTitle": "Bystander intervention in emergencies: Diffusion of responsibility.",
+    "foundYear": 1968,
+    "checkedAt": "2026-12-11"
+  },
+  "fischer2011": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2107050526",
+    "foundTitle": "The bystander-effect: A meta-analytic review on bystander intervention in dangerous and non-dangerous emergencies.",
+    "foundYear": 2011,
+    "checkedAt": "2026-12-11"
+  },
+  "pashler2008": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2112955368",
+    "foundTitle": "Learning Styles: Concepts and Evidence",
+    "foundYear": 2008,
+    "checkedAt": "2026-12-11"
+  },
+  "messerli2012": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2162490417",
+    "foundTitle": "Chocolate Consumption, Cognitive Function, and Nobel Laureates",
+    "foundYear": 2012,
+    "checkedAt": "2026-12-11"
+  },
+  "loftus1974": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2018290856",
+    "foundTitle": "Reconstruction of automobile destruction: An example of the interaction between language and memory",
+    "foundYear": 1974,
+    "checkedAt": "2026-12-11"
+  },
+  "openstax-psych2e": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "gettier1963": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1966129247",
+    "foundTitle": "Is Justified True Belief Knowledge?",
+    "foundYear": 1963,
+    "checkedAt": "2026-12-11"
+  },
+  "foot1967": {
+    "status": "not_checkable",
+    "reason": "DOI yok (kitap)",
+    "checkedAt": "2026-12-11"
+  },
+  "thomson1985": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2797784986",
+    "foundTitle": "The Trolley Problem",
+    "foundYear": 1985,
+    "checkedAt": "2026-12-11"
+  },
+  "sep-fallacies": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "sep-consequentialism": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "sep-deontology": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "sep-virtue": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "sep-knowledge": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "sep-logical-consequence": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  }
+}

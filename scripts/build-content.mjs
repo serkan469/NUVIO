@@ -18,6 +18,10 @@ import languages from '../content-src/lessons/languages.mjs';
 import technology from '../content-src/lessons/technology.mjs';
 import culture from '../content-src/lessons/culture.mjs';
 import growth from '../content-src/lessons/growth.mjs';
+import mind from '../content-src/lessons/mind.mjs';
+import psychology from '../content-src/lessons/psychology.mjs';
+import philosophy from '../content-src/lessons/philosophy.mjs';
+import { SOURCES } from '../content-src/sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DECKS_DIR = join(ROOT, '..', 'android', 'app', 'src', 'main', 'assets', 'decks');
@@ -25,6 +29,12 @@ const OUT = join(ROOT, 'src', 'data');
 const CHECK_ONLY = process.argv.includes('--check');
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 const LESSON_SIZE = 10;
+/** İçerik yaşam döngüsü (docs/ICERIK_DOGRULAMA.md). Sıra önemlidir. */
+const STATUSES = ['draft', 'source_checked', 'fact_checked', 'editor_review', 'approved', 'published', 'needs_update', 'rejected'];
+/** İnsan incelemesi gerektiren durumlar: bunlar için lesson.review { reviewer, date } zorunludur */
+const HUMAN_STATUSES = new Set(['fact_checked', 'editor_review', 'approved', 'published']);
+const SOURCE_CHECKS_FILE = join(ROOT, 'content-src', 'source-checks.json');
+const sourceChecks = existsSync(SOURCE_CHECKS_FILE) ? JSON.parse(readFileSync(SOURCE_CHECKS_FILE, 'utf8')) : {};
 
 // ---------- yardımcılar ----------
 function hashSeed(text) {
@@ -59,14 +69,15 @@ const maskTerm = (text, term) =>
 const slug = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- çıktı ----------
-const categories = CATEGORIES.map((c, i) => ({ ...c, order: i + 1 }));
+const categories = CATEGORIES.map((c, i) => ({ ...c, archived: Boolean(c.archived), order: i + 1 }));
+const sources = SOURCES.map((src) => ({ ...src, check: sourceChecks[src.id]?.status ?? 'unchecked' }));
 const topics = TOPICS.map((t, i) => ({ ...t, order: i + 1 }));
 const lessons = [];
 const flashcards = [];
 const questions = [];
 
 // 1) Elle yazılan dersler
-for (const L of [...languages, ...technology, ...culture, ...growth]) {
+for (const L of [...mind, ...languages, ...culture, ...psychology, ...philosophy, ...growth, ...technology]) {
   lessons.push({
     id: L.id,
     topicId: L.topic,
@@ -75,6 +86,11 @@ for (const L of [...languages, ...technology, ...culture, ...growth]) {
     level: L.level,
     minutes: L.minutes,
     source: 'original',
+    contentStatus: L.status ?? 'draft',
+    origin: 'ai_draft',
+    objective: L.objective ?? '',
+    sourceIds: L.sources ?? [],
+    ...(L.review ? { review: L.review } : {}),
     sections: L.sections.map(([heading, body]) => ({ heading, body })),
     examples: L.examples ?? [],
   });
@@ -125,6 +141,10 @@ for (const [deckId, topicMap] of Object.entries(DECK_MAP)) {
         level,
         minutes: Math.max(2, Math.ceil(chunk.length * 0.5)),
         source: `deck:${deckId}`,
+        contentStatus: 'draft',
+        origin: 'deck',
+        objective: `${label} alanındaki ${chunk.length} İngilizce terimi tanıyıp Türkçe karşılığıyla eşleştirebilmek.`,
+        sourceIds: [],
         sections: [
           {
             heading: 'Bu derste',
@@ -194,7 +214,7 @@ lessons.forEach((l, i) => (l.order = i + 1));
 // ---------- doğrulama ----------
 const errors = [];
 const ids = new Set();
-for (const [kind, list] of Object.entries({ categories, topics, lessons, flashcards, questions })) {
+for (const [kind, list] of Object.entries({ categories, topics, lessons, flashcards, questions, sources })) {
   for (const item of list) {
     const key = `${kind}:${item.id}`;
     if (!item.id) errors.push(`${kind}: id eksik`);
@@ -216,6 +236,31 @@ for (const l of lessons) {
   if (!LEVELS.includes(l.level)) errors.push(`Ders ${l.id}: geçersiz seviye ${l.level}`);
   if (!(l.minutes > 0)) errors.push(`Ders ${l.id}: süre yok`);
   if (!l.sections.length) errors.push(`Ders ${l.id}: açıklama bölümü yok`);
+}
+const sourceById = new Map(sources.map((x) => [x.id, x]));
+for (const src of sources) {
+  if (!src.title || !src.type || !src.usage) errors.push(`Kaynak ${src.id}: başlık/tür/kullanım eksik`);
+  if (!src.doi && !src.url && src.type !== 'book' && src.type !== 'journal_article') errors.push(`Kaynak ${src.id}: DOI ya da URL gerekli`);
+  if (!['reference_only', 'reuse_allowed'].includes(src.usage)) errors.push(`Kaynak ${src.id}: geçersiz kullanım kararı`);
+}
+for (const l of lessons) {
+  if (!STATUSES.includes(l.contentStatus)) errors.push(`Ders ${l.id}: geçersiz durum ${l.contentStatus}`);
+  for (const sid of l.sourceIds) if (!sourceById.has(sid)) errors.push(`Ders ${l.id}: bilinmeyen kaynak ${sid}`);
+  // Kural: AI taslağı insan incelemesi olmadan yayın durumlarına geçemez
+  if (HUMAN_STATUSES.has(l.contentStatus) && !(l.review?.reviewer && l.review?.date)) errors.push(`Ders ${l.id}: ${l.contentStatus} için editör incelemesi (review) kaydı gerekli`);
+  // Kural: 'source_checked' ve üstü için tüm kaynaklar denetimden geçmiş olmalı
+  if (l.contentStatus !== 'draft' && l.contentStatus !== 'rejected') {
+    if (!l.sourceIds.length) errors.push(`Ders ${l.id}: ${l.contentStatus} durumunda en az bir kaynak gerekli`);
+    for (const sid of l.sourceIds) {
+      if (sourceChecks[sid]?.status !== 'passed') errors.push(`Ders ${l.id}: kaynak ${sid} denetimden geçmedi (${sourceChecks[sid]?.status ?? 'denetlenmedi'})`);
+    }
+  }
+  if (l.origin === 'ai_draft' && l.contentStatus !== 'draft' && !l.objective) errors.push(`Ders ${l.id}: öğrenme hedefi eksik`);
+}
+const visibleCats = categories.filter((c) => !c.archived);
+if (visibleCats.length !== 6) errors.push(`Ana kategori sayısı 6 olmalı (şu an ${visibleCats.length})`);
+for (const banned of ['bilim ve keşif', 'strateji ve taktik']) {
+  if (visibleCats.some((c) => c.title.toLocaleLowerCase('tr').includes(banned))) errors.push(`Yasak ana kategori: ${banned}`);
 }
 for (const f of flashcards) {
   if (!lessonIds.has(f.lessonId)) errors.push(`Kart ${f.id}: ders yok`);
@@ -245,7 +290,7 @@ if (errors.length) {
 
 // ---------- yaz ----------
 const lines = (arr) => '[\n' + arr.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n';
-const files = { categories, topics, lessons, flashcards, questions };
+const files = { categories, topics, lessons, flashcards, questions, sources };
 const bodies = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, lines(v)]));
 const version = createHash('sha256').update(Object.values(bodies).join('')).digest('hex').slice(0, 12);
 const counts = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, v.length]));

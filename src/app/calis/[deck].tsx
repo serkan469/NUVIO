@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { FavoriteButton } from '@/components/FavoriteButton';
@@ -12,17 +12,19 @@ import { Icon } from '@/components/Icon';
 import { Body, Caption, Heading, Title } from '@/components/Typography';
 import { useDb } from '@/hooks/useDb';
 import { routes } from '@/navigation/routes';
-import { getStudyCards, parseStudyDeck, reviewCard, type ReviewResult } from '@/services/cards';
+import { getCardStates, getStudyCards, GRADE_LABEL, GRADES, parseStudyDeck, previewInterval, reviewCard, type CardState, type Grade } from '@/services/cards';
 import { getLesson } from '@/services/content';
 import { getFavoriteIds, toggleFavorite } from '@/services/favorites';
 import { completeLesson, getLessonProgress, saveLessonPosition } from '@/services/progress';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { tint } from '@/theme/tokens';
 import type { Flashcard } from '@/types/content';
 
 const TITLES = { due: 'Tekrar edilecekler', favorites: 'Kaydedilen kelimeler', custom: 'Kişisel kartlarım', lesson: 'Kart çalış' } as const;
 
 /**
- * Kart çalışma: kartı çevir, "Biliyorum" ya da "Tekrar etmeliyim" de.
+ * Kart çalışma: kartı çevir ve ne kadar iyi hatırladığını dört dereceyle işaretle
+ * (Tekrar / Zor / İyi / Kolay). Her düğme, kartın bir sonraki tekrar zamanını gösterir.
  * Liste oturum başında sabitlenir (tekrar listesi çalışırken değişse de kartlar kaybolmaz).
  */
 export default function StudyScreen() {
@@ -38,6 +40,7 @@ export default function StudyScreen() {
   const [error, setError] = useState<Error | null>(null);
   const [tally, setTally] = useState({ known: 0, again: 0 });
   const [favs, setFavs] = useState<Set<string>>(new Set());
+  const [states, setStates] = useState<Map<string, CardState>>(new Map());
   const [finished, setFinished] = useState(false);
   const [lessonDone, setLessonDone] = useState(false);
   // "Baştan çalış" ve "Tekrar dene" yeni bir tur başlatır
@@ -59,8 +62,9 @@ export default function StudyScreen() {
           done = progress?.status === 'completed';
           if (progress && progress.lastCardIndex > 0 && progress.lastCardIndex < list.length) start = progress.lastCardIndex;
         }
-        const f = await getFavoriteIds(db, 'flashcard');
+        const [f, st] = await Promise.all([getFavoriteIds(db, 'flashcard'), getCardStates(db, list.map((c) => c.id))]);
         if (!alive) return;
+        setStates(st);
         setError(null);
         setLessonTitle(title);
         setLessonDone(done);
@@ -112,12 +116,14 @@ export default function StudyScreen() {
 
   const card = cards[Math.min(index, cards.length - 1)];
 
-  const answer = async (result: ReviewResult) => {
+  const answer = async (grade: Grade) => {
     if (saving) return;
     setSaving(true);
     try {
-      await reviewCard(db, card.id, result);
-      setTally((t) => ({ ...t, [result]: t[result] + 1 }));
+      const next0 = await reviewCard(db, card.id, grade);
+      setStates((m) => new Map(m).set(card.id, next0));
+      const key = grade === 'again' ? 'again' : 'known';
+      setTally((t) => ({ ...t, [key]: t[key] + 1 }));
       const next = index + 1;
       if (deck.type === 'lesson') await saveLessonPosition(db, deck.id, next >= cards.length ? 0 : next);
       setFlipped(false);
@@ -150,12 +156,12 @@ export default function StudyScreen() {
         <Stack.Screen options={{ title }} />
         <Title>Tur tamamlandı</Title>
         <Card>
-          <Heading>{`${tally.known} biliyorum · ${tally.again} tekrar`}</Heading>
+          <Heading>{`${tally.known} hatırlandı · ${tally.again} tekrar`}</Heading>
           <ProgressBar value={tally.known / Math.max(1, tally.known + tally.again)} color={colors.success} />
           <Body>
             {tally.again
-              ? '"Tekrar etmeliyim" dediğin kartlar Kartlarım › Tekrar listesine eklendi.'
-              : 'Harika! Bildiğin kartlar zamanı gelince yeniden sorulacak.'}
+              ? '"Tekrar" dediğin kartlar Kartlarım › Tekrar listesine eklendi.'
+              : 'Kartlar, verdiğin cevaba göre zamanı gelince yeniden sorulacak.'}
           </Body>
         </Card>
         {deck.type === 'lesson' ? (
@@ -201,9 +207,29 @@ export default function StudyScreen() {
       <ProgressBar value={index / cards.length} />
       <FlipCard key={card.id} card={card} onFlip={setFlipped} />
       {!flipped ? <Body style={styles.center}>Cevabı düşün, sonra kartı çevir.</Body> : null}
+      <Caption style={styles.center}>Ne kadar iyi hatırladın?</Caption>
       <View style={styles.actions}>
-        <Button title="Tekrar etmeliyim" variant="secondary" onPress={() => answer('again')} disabled={saving} hint="Kart kısa süre sonra tekrar sorulur" />
-        <Button title="Biliyorum" variant="success" onPress={() => answer('known')} disabled={saving} hint="Kartın tekrar aralığı uzar" />
+        {GRADES.map((g) => {
+          const tone = g === 'again' ? colors.danger : g === 'hard' ? colors.warning : g === 'good' ? colors.success : colors.info;
+          const when = previewInterval(states.get(card.id) ?? null, g);
+          return (
+            <Pressable
+              key={g}
+              accessibilityRole="button"
+              accessibilityLabel={`${GRADE_LABEL[g]}, sonraki tekrar ${when}`}
+              accessibilityState={{ disabled: saving }}
+              disabled={saving}
+              onPress={() => answer(g)}
+              style={({ pressed }) => [
+                styles.grade,
+                { borderColor: tone, backgroundColor: pressed ? tint(tone, 0.16) : colors.card, opacity: saving ? 0.6 : 1 },
+              ]}
+            >
+              <Text style={[styles.gradeTitle, { color: tone }]}>{GRADE_LABEL[g]}</Text>
+              <Caption style={styles.gradeWhen}>{when}</Caption>
+            </Pressable>
+          );
+        })}
       </View>
     </Screen>
   );
@@ -213,6 +239,9 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tally: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   bold: { fontWeight: '700' },
-  actions: { flexDirection: 'row', gap: 10 },
+  actions: { flexDirection: 'row', gap: 8 },
+  grade: { flex: 1, minHeight: 58, borderWidth: 1.5, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, gap: 2 },
+  gradeTitle: { fontSize: 15, fontWeight: '800' },
+  gradeWhen: { fontSize: 11, textAlign: 'center' },
   center: { textAlign: 'center' },
 });
