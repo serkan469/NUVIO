@@ -1,6 +1,6 @@
 [
-  { "id": "languages", "title": "Yabancı Diller", "description": "Kelime, kalıp ve günlük ifadeler", "color": "#0044FF", "order": 1 },
-  { "id": "technology", "title": "Teknoloji", "description": "Bilgi sistemleri, yazılım, ağlar", "color": "#141413", "order": 2 },
-  { "id": "culture", "title": "Genel Kültür", "description": "Tarih, bilim, sanat ve edebiyat", "color": "#FF4500", "order": 3 },
-  { "id": "growth", "title": "Kişisel Gelişim", "description": "Verimlilik, iletişim, alışkanlıklar", "color": "#1DB954", "order": 4 }
+  {"id":"languages","title":"Yabancı Diller","description":"İngilizce kelime, gramer, konuşma ve telaffuz","color":"#0044FF","order":1},
+  {"id":"technology","title":"Teknoloji","description":"Yapay zekâ, yazılım, bilgisayar, internet ve güvenlik","color":"#141413","order":2},
+  {"id":"culture","title":"Genel Kültür","description":"Tarih, coğrafya, bilim, sanat ve önemli olaylar","color":"#FF4500","order":3},
+  {"id":"growth","title":"Kişisel Gelişim","description":"Zaman yönetimi, iletişim, alışkanlıklar ve psikoloji","color":"#1DB954","order":4}
 ]
