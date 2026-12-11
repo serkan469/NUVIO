@@ -26,6 +26,10 @@ function RootStack() {
         <Stack.Screen name="kategori/[id]" options={{ title: 'Kategori' }} />
         <Stack.Screen name="konu/[id]" options={{ title: 'Konu' }} />
         <Stack.Screen name="icerik/[id]" options={{ title: 'Ders' }} />
+        <Stack.Screen name="ogren/[id]" options={{ title: 'Öğren', gestureEnabled: false }} />
+        <Stack.Screen name="yontemler" options={{ title: 'Öğrenme yöntemleri' }} />
+        <Stack.Screen name="yontem/[id]" options={{ title: 'Yöntem' }} />
+        <Stack.Screen name="kesif" options={{ title: 'Keşif' }} />
         <Stack.Screen name="calis/[deck]" options={{ title: 'Kart çalış' }} />
         <Stack.Screen name="test/[scope]" options={{ title: 'Test', gestureEnabled: false }} />
         <Stack.Screen name="test-sonuc/[id]" options={{ title: 'Test sonucu' }} />

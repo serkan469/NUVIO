@@ -10,19 +10,23 @@ export type QuizScope =
   | { type: 'lesson'; id: string }
   | { type: 'topic'; id: string }
   | { type: 'category'; id: string }
-  | { type: 'review' };
+  | { type: 'review' }
+  /** Karışık alıştırma (aralıklı karışık uygulama): çalışılan farklı konulardan sırayla sorular.
+   *  Şemayı değiştirmemek için quiz_results'ta scope_type 'review', scope_id 'mixed' olarak saklanır. */
+  | { type: 'mixed' };
 
 export const QUIZ_SIZE = 10;
 
 export function parseQuizScope(value: string | undefined): QuizScope | null {
   if (!value) return null;
   if (value === 'review') return { type: 'review' };
+  if (value === 'mixed') return { type: 'mixed' };
   const m = /^(lesson|topic|category):(.+)$/.exec(value);
   return m ? { type: m[1] as 'lesson' | 'topic' | 'category', id: m[2] } : null;
 }
 
 export function quizScopeKey(scope: QuizScope): string {
-  return scope.type === 'review' ? 'review' : `${scope.type}:${scope.id}`;
+  return scope.type === 'review' || scope.type === 'mixed' ? scope.type : `${scope.type}:${scope.id}`;
 }
 
 /** Daha önce yanlış cevaplanmış ve sonra doğru cevaplanmamış sorular */
@@ -49,7 +53,43 @@ export async function buildQuiz(db: Db, scope: QuizScope, seed: number = Date.no
       return getRandomQuestions(db, { categoryId: scope.id }, QUIZ_SIZE);
     case 'review':
       return getQuestionsByIds(db, await getMistakeQuestionIds(db));
+    case 'mixed':
+      return buildMixedQuiz(db, seed);
   }
+}
+
+/**
+ * Karışık alıştırma: kullanıcının açtığı derslerden, konular sırayla dönüşümlü gelecek şekilde soru seçer
+ * (A, B, C, A, B, C…). Yeterli ders yoksa ilgi alanlarından rastgele sorularla tamamlanır.
+ */
+export async function buildMixedQuiz(db: Db, seed: number = Date.now()): Promise<Question[]> {
+  const rows = await db.getAllAsync<{ id: string; topic_id: string }>(
+    `SELECT q.id, l.topic_id FROM questions q JOIN lessons l ON l.id = q.lesson_id
+     JOIN user_progress p ON p.lesson_id = l.id`,
+    [],
+  );
+  const byTopic = new Map<string, string[]>();
+  for (const r of seededShuffle(rows, seed)) {
+    const list = byTopic.get(r.topic_id) ?? [];
+    list.push(r.id);
+    byTopic.set(r.topic_id, list);
+  }
+  const queues = seededShuffle([...byTopic.values()], seed + 1);
+  const ids: string[] = [];
+  while (ids.length < QUIZ_SIZE && queues.some((q) => q.length)) {
+    for (const q of queues) {
+      const next = q.shift();
+      if (next && ids.length < QUIZ_SIZE) ids.push(next);
+    }
+  }
+  const picked = await getQuestionsByIds(db, ids);
+  const order = new Map(ids.map((id, i) => [id, i]));
+  picked.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  if (picked.length >= QUIZ_SIZE || byTopic.size >= 2) return picked;
+  // Henüz yeterince farklı konu çalışılmadıysa: rastgele sorularla tamamla
+  const extra = await getRandomQuestions(db, {}, QUIZ_SIZE * 2);
+  const have = new Set(picked.map((q) => q.id));
+  return [...picked, ...extra.filter((q) => !have.has(q.id))].slice(0, QUIZ_SIZE);
 }
 
 export interface QuizAnswer {
@@ -79,12 +119,13 @@ export async function saveQuizResult(
     .map((a) => ({ ...a, isCorrect: key.get(a.questionId) === a.chosenIndex }));
   if (!graded.length) throw new Error('Sorular bulunamadı');
   const correct = graded.filter((a) => a.isCorrect).length;
-  const scopeId = scope.type === 'review' ? 'review' : scope.id;
+  const scopeType = scope.type === 'mixed' ? 'review' : scope.type;
+  const scopeId = scope.type === 'review' ? 'review' : scope.type === 'mixed' ? 'mixed' : scope.id;
   let id = 0;
   await db.withTransactionAsync(async () => {
     const res = await db.runAsync(
       'INSERT INTO quiz_results (scope_type, scope_id, correct, total, duration_ms, finished_at) VALUES (?, ?, ?, ?, ?, ?)',
-      [scope.type, scopeId, correct, graded.length, Math.max(0, Math.round(durationMs)), now],
+      [scopeType, scopeId, correct, graded.length, Math.max(0, Math.round(durationMs)), now],
     );
     id = res.lastInsertRowId;
     for (const a of graded) {
@@ -125,13 +166,13 @@ async function queryQuizHistory(db: Db, where: string, params: (string | number)
         WHEN 'lesson' THEN (SELECT title FROM lessons WHERE id = r.scope_id)
         WHEN 'topic' THEN (SELECT title FROM topics WHERE id = r.scope_id)
         WHEN 'category' THEN (SELECT title FROM categories WHERE id = r.scope_id)
-        ELSE 'Yanlışlarımı tekrar et' END AS title
+        ELSE CASE r.scope_id WHEN 'mixed' THEN 'Karışık alıştırma' ELSE 'Yanlışlarımı tekrar et' END END AS title
      FROM quiz_results r ${where}`,
     params,
   );
   return rows.map((r) => ({
     id: r.id,
-    scope: r.scope_type === 'review' ? { type: 'review' } : { type: r.scope_type, id: r.scope_id },
+    scope: r.scope_type === 'review' ? (r.scope_id === 'mixed' ? { type: 'mixed' } : { type: 'review' }) : { type: r.scope_type, id: r.scope_id },
     title: r.title ?? 'Silinmiş içerik',
     correct: r.correct,
     total: r.total,

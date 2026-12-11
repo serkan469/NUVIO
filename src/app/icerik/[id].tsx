@@ -16,6 +16,7 @@ import { routes } from '@/navigation/routes';
 import { getCardStates } from '@/services/cards';
 import { getFlashcards, getLesson, getLessonContext, getQuestions, getSources, sourceLink } from '@/services/content';
 import { getFavoriteIds, isFavorite, toggleFavorite } from '@/services/favorites';
+import { getMethod, lessonMethods } from '@/services/learning';
 import { completeLesson, getLessonProgress, openLesson } from '@/services/progress';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { STATUS_LABEL } from '@/types/content';
@@ -122,6 +123,21 @@ export default function LessonScreen() {
         </View>
       </View>
 
+      <View style={[styles.learnBox, { borderColor: colors.accentSoft, backgroundColor: colors.card }]}>
+        <Caption color={colors.primary} style={styles.bold}>Bu derste öğrenme yöntemleri</Caption>
+        <View style={styles.badges}>
+          {lessonMethods(lesson.id).map((m) => {
+            const method = getMethod(m);
+            return method ? (
+              <Pressable key={m} accessibilityRole="link" accessibilityLabel={`Yöntem: ${method.title}`} onPress={() => router.push(routes.method(m))}>
+                <Badge text={method.title} color={colors.primary} />
+              </Pressable>
+            ) : null;
+          })}
+        </View>
+        <Button title={completed ? 'Yeniden öğren' : 'Öğrenmeye başla'} icon="play" onPress={() => router.push(routes.learn(lesson.id))} />
+      </View>
+
       {lesson.sections.map((s, i) => (
         <View key={i} style={styles.section}>
           <Heading>{s.heading}</Heading>
@@ -180,6 +196,7 @@ export default function LessonScreen() {
           title={resumeAt ? `Kartlara devam et (${resumeAt + 1}/${cards.length})` : 'Kartlarla çalış'}
           onPress={() => router.push(routes.study({ type: 'lesson', id: lesson.id }))}
           icon="albums-outline"
+          variant="secondary"
           disabled={!cards.length}
         />
         <Button title="Teste başla" icon="trophy-outline" variant="secondary" onPress={() => router.push(routes.quiz({ type: 'lesson', id: lesson.id }))} disabled={!questions.length} />
@@ -219,6 +236,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   goal: { flexDirection: 'row', gap: 10, borderRadius: 16, padding: 14 },
   section: { gap: 6 },
+  learnBox: { borderWidth: 1.5, borderRadius: 18, padding: 14, gap: 10 },
   statusBox: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 6 },
   sources: { gap: 6, marginTop: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

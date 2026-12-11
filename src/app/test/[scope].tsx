@@ -48,7 +48,9 @@ export default function QuizScreen() {
               ? (await getTopic(db, scope.id))?.title
               : scope.type === 'category'
                 ? (await getCategory(db, scope.id))?.title
-                : 'Yanlışlarımı tekrar et';
+                : scope.type === 'mixed'
+                  ? 'Karışık alıştırma'
+                  : 'Yanlışlarımı tekrar et';
         if (!alive) return;
         setError(null);
         setTitle(name ?? 'Test');

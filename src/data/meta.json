@@ -1,12 +1,15 @@
 {
-  "version": "a1e950d7cee9",
+  "version": "cce11bccf42c",
   "counts": {
     "categories": 7,
     "topics": 36,
     "lessons": 234,
     "flashcards": 1511,
     "questions": 1454,
-    "sources": 33
+    "sources": 63,
+    "methods": 11,
+    "activities": 61,
+    "facts": 23
   },
   "deckTerms": 1304
 }

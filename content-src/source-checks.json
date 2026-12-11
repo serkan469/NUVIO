@@ -235,5 +235,207 @@
     "status": "not_checkable",
     "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
     "checkedAt": "2026-12-11"
+  },
+  "chi1994": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2158241055",
+    "foundTitle": "Eliciting Self‐Explanations Improves Understanding",
+    "foundYear": 1994,
+    "checkedAt": "2026-12-11"
+  },
+  "rohrer2007": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1966731838",
+    "foundTitle": "The shuffling of mathematics problems improves learning",
+    "foundYear": 2007,
+    "checkedAt": "2026-12-11"
+  },
+  "richland2009": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2109209595",
+    "foundTitle": "The pretesting effect: Do unsuccessful retrieval attempts enhance learning?",
+    "foundYear": 2009,
+    "checkedAt": "2026-12-11"
+  },
+  "alfieri2013": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2124645092",
+    "foundTitle": "Learning Through Case Comparisons: A Meta-Analytic Review",
+    "foundYear": 2013,
+    "checkedAt": "2026-12-11"
+  },
+  "richland2015": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2170262891",
+    "foundTitle": "Analogy, higher order thinking, and education",
+    "foundYear": 2015,
+    "checkedAt": "2026-12-11"
+  },
+  "mar2021": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W3120832668",
+    "foundTitle": "Memory and comprehension of narrative versus expository texts: A meta-analysis",
+    "foundYear": 2021,
+    "checkedAt": "2026-12-11"
+  },
+  "mayer2003": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2126153334",
+    "foundTitle": "Nine Ways to Reduce Cognitive Load in Multimedia Learning",
+    "foundYear": 2003,
+    "checkedAt": "2026-12-11"
+  },
+  "martini2017": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2605119142",
+    "foundTitle": "Quantification of bioluminescence from the surface to the deep sea demonstrates its predominance as an ecological trait",
+    "foundYear": 2017,
+    "checkedAt": "2026-12-11"
+  },
+  "mcgaugh2004": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2107069925",
+    "foundTitle": "THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES",
+    "foundYear": 2004,
+    "checkedAt": "2026-12-11"
+  },
+  "sender2016": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2952564192",
+    "foundTitle": "Revised Estimates for the Number of Human and Bacteria Cells in the Body",
+    "foundYear": 2016,
+    "checkedAt": "2026-12-11"
+  },
+  "dekker2012": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2162885276",
+    "foundTitle": "Neuromyths in Education: Prevalence and Predictors of Misconceptions among Teachers",
+    "foundYear": 2012,
+    "checkedAt": "2026-12-11"
+  },
+  "baldauf1993": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2159718078",
+    "foundTitle": "Animals and fungi are each other's closest relatives: congruent evidence from multiple proteins.",
+    "foundYear": 1993,
+    "checkedAt": "2026-12-11"
+  },
+  "burridge2016": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2555015957",
+    "foundTitle": "Questioning the Mpemba effect: hot water does not cool more quickly than cold",
+    "foundYear": 2016,
+    "checkedAt": "2026-12-11"
+  },
+  "dickey1994": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1989038475",
+    "foundTitle": "Lunar Laser Ranging: A Continuing Legacy of the Apollo Program",
+    "foundYear": 1994,
+    "checkedAt": "2026-12-11"
+  },
+  "diekelmann2010": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2076327464",
+    "foundTitle": "The memory function of sleep",
+    "foundYear": 2010,
+    "checkedAt": "2026-12-11"
+  },
+  "jonsson2008": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2106102828",
+    "foundTitle": "Tardigrades survive exposure to space in low Earth orbit",
+    "foundYear": 2008,
+    "checkedAt": "2026-12-11"
+  },
+  "caro2019": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2915796744",
+    "foundTitle": "Benefits of zebra stripes: Behaviour of tabanid flies around zebras and horses",
+    "foundYear": 2019,
+    "checkedAt": "2026-12-11"
+  },
+  "hrobjartsson2001": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2331364533",
+    "foundTitle": "Is the Placebo Powerless? An Analysis of Clinical Trials Comparing Placebo with No Treatment",
+    "foundYear": 2001,
+    "checkedAt": "2026-12-11"
+  },
+  "wells1987": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2033450460",
+    "foundTitle": "The performance of the octopus circulatory system: A triumph of engineering over design",
+    "foundYear": 1987,
+    "checkedAt": "2026-12-11"
+  },
+  "dietrich2012": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1962862133",
+    "foundTitle": "The role of cult and feasting in the emergence of Neolithic communities. New evidence from Göbekli Tepe, south-eastern Turkey",
+    "foundYear": 2012,
+    "checkedAt": "2026-12-11"
+  },
+  "brusatte2015": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W1883905760",
+    "foundTitle": "The Origin and Diversification of Birds",
+    "foundYear": 2015,
+    "checkedAt": "2026-12-11"
+  },
+  "pietschnig2010": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2060886538",
+    "foundTitle": "Mozart effect–Shmozart effect: A meta-analysis",
+    "foundYear": 2010,
+    "checkedAt": "2026-12-11"
+  },
+  "bonani2001": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W169707065",
+    "foundTitle": "Radiocarbon Dates of Old and Middle Kingdom Monuments in Egypt",
+    "foundYear": 2001,
+    "checkedAt": "2026-12-11"
+  },
+  "iau2012-au": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "nasa-venus": {
+    "status": "not_checkable",
+    "reason": "DOI yok; URL ağ kısıtı nedeniyle doğrulanamadı",
+    "checkedAt": "2026-12-11"
+  },
+  "simons2016": {
+    "status": "passed",
+    "via": "openalex",
+    "openalexId": "https://openalex.org/W2528124781",
+    "foundTitle": "Do “Brain-Training” Programs Work?",
+    "foundYear": 2016,
+    "checkedAt": "2026-12-11"
   }
 }

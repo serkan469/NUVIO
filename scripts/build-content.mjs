@@ -22,6 +22,9 @@ import mind from '../content-src/lessons/mind.mjs';
 import psychology from '../content-src/lessons/psychology.mjs';
 import philosophy from '../content-src/lessons/philosophy.mjs';
 import { SOURCES } from '../content-src/sources.mjs';
+import { COMPONENT_METHOD, METHODS } from '../content-src/methods.mjs';
+import { ACTIVITIES } from '../content-src/activities.mjs';
+import { FACTS } from '../content-src/facts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DECKS_DIR = join(ROOT, 'content-src', 'decks');
@@ -283,6 +286,82 @@ const deckLessonIds = new Set(lessons.filter((l) => l.source.startsWith('deck:')
 const deckCards = flashcards.filter((f) => deckLessonIds.has(f.lessonId)).length;
 if (deckCards !== deckTermCount) errors.push(`Deste terimi kayboldu: ${deckCards}/${deckTermCount}`);
 
+// ---------- öğrenme yöntemleri, etkinlikler, keşif kartları ----------
+const EVIDENCE = ['strong', 'moderate', 'limited'];
+const methods = METHODS.map((m, i) => ({ ...m, order: i + 1 }));
+const methodIds = new Set(methods.map((m) => m.id));
+for (const m of methods) {
+  for (const k of ['id', 'letter', 'title', 'how', 'purpose', 'application', 'evidenceNote', 'icon']) if (!m[k]) errors.push(`Yöntem ${m.id}: ${k} eksik`);
+  if (!EVIDENCE.includes(m.evidence)) errors.push(`Yöntem ${m.id}: geçersiz kanıt düzeyi ${m.evidence}`);
+  for (const sid of m.sourceIds) if (!sourceById.has(sid)) errors.push(`Yöntem ${m.id}: bilinmeyen kaynak ${sid}`);
+  if (m.evidence !== 'limited' && !m.sourceIds.length) errors.push(`Yöntem ${m.id}: '${m.evidence}' kanıt düzeyi için kaynak gerekli`);
+}
+if (new Set(methods.map((m) => m.id)).size !== methods.length) errors.push('Yinelenen yöntem id');
+
+const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
+const isStrList = (v, min = 1) => Array.isArray(v) && v.length >= min && v.every(isStr);
+/** Etkileşim türüne göre zorunlu alanlar */
+const ACTIVITY_SCHEMA = {
+  recall: (a) => isStr(a.prompt) && isStr(a.answer),
+  predict: (a) => isStr(a.question) && isStrList(a.options, 2) && a.answerIndex >= 0 && a.answerIndex < a.options.length && isStr(a.reveal),
+  memory: (a) => isStr(a.prompt) && isStrList(a.items, 3) && a.seconds > 0,
+  analogy: (a) => isStr(a.concept) && isStr(a.analogy) && isStr(a.limit),
+  story: (a) => isStr(a.title) && isStr(a.text),
+  order: (a) => isStr(a.prompt) && isStrList(a.items, 3) && new Set(a.items).size === a.items.length,
+  feynman: (a) => isStr(a.prompt) && isStrList(a.keywords, 2) && isStr(a.hint) && isStr(a.simpler),
+  attention: (a) => isStr(a.prompt) && isStr(a.target) && isStrList(a.distractors, 1) && a.count > 0 && a.size > a.count && a.seconds > 0,
+  scenario: (a) => isStr(a.situation) && Array.isArray(a.options) && a.options.length >= 2 && a.options.every((o) => isStr(o.text) && isStr(o.feedback) && (o.best === true || o.best === false || o.best === null)) && (a.options.every((o) => o.best === null) ? isStr(a.note) : a.options.some((o) => o.best === true)),
+  compare: (a) => isStr(a.left) && isStr(a.right) && Array.isArray(a.rows) && a.rows.length >= 2 && a.rows.every((r) => isStrList(r) && r.length === 3),
+  match: (a) => isStr(a.prompt) && Array.isArray(a.pairs) && a.pairs.length >= 2 && a.pairs.every((p) => isStrList(p) && p.length === 2) && new Set(a.pairs.map((p) => p[0])).size === a.pairs.length,
+  fill: (a) => isStr(a.sentence) && a.sentence.split('___').length === 2 && isStrList(a.options, 2) && a.options.includes(a.answer) && isStr(a.explain),
+  mindmap: (a) => isStr(a.center) && Array.isArray(a.branches) && a.branches.length >= 2 && a.branches.every((b) => isStr(b[0]) && isStrList(b[1])),
+  timeline: (a) => isStr(a.title) && Array.isArray(a.events) && a.events.length >= 2 && a.events.every((e) => isStrList(e) && e.length === 2),
+  listen: (a) => isStr(a.text) && /^[a-z]{2}-[A-Z]{2}$/.test(a.lang ?? '') && isStr(a.translation),
+  dialog: (a) => isStr(a.title) && Array.isArray(a.lines) && a.lines.filter((l) => l[1] === '___').length === 1 && isStrList(a.options, 2) && a.answerIndex >= 0 && a.answerIndex < a.options.length && isStr(a.explain),
+  socratic: (a) => isStrList(a.questions, 2),
+};
+const activities = [];
+for (const [lessonId, list] of Object.entries(ACTIVITIES)) {
+  if (!lessonIds.has(lessonId)) errors.push(`Etkinlik: bilinmeyen ders ${lessonId}`);
+  list.forEach((a, i) => {
+    const id = `${lessonId}-a${i + 1}`;
+    const check = ACTIVITY_SCHEMA[a.type];
+    if (!check) return errors.push(`Etkinlik ${id}: bilinmeyen tür ${a.type}`);
+    if (!check(a)) errors.push(`Etkinlik ${id} (${a.type}): zorunlu alanlar eksik ya da hatalı`);
+    const method = a.method ?? COMPONENT_METHOD[a.type];
+    if (!methodIds.has(method)) errors.push(`Etkinlik ${id}: yöntem bulunamadı (${method})`);
+    activities.push({ id, lessonId, order: i + 1, method, ...a });
+  });
+}
+
+const FACT_AREAS = ['history', 'geography', 'science', 'space', 'body', 'animals', 'technology', 'psychology', 'art', 'literature', 'archaeology', 'cultures', 'inventions', 'daily', 'surprising'];
+const FACT_FORMATS = ['didyouknow', 'why', 'truefalse', 'oneminute', 'world', 'onthisday', 'compare', 'question', 'visual'];
+const facts = FACTS.map((f) => ({ ...f, sourceIds: f.sourceIds ?? [] }));
+const factTitles = new Set();
+for (const f of facts) {
+  if (!f.id?.startsWith('fact-')) errors.push(`Keşif kartı ${f.id}: id 'fact-' ile başlamalı`);
+  for (const k of ['title', 'hook', 'body', 'background']) if (!isStr(f[k])) errors.push(`Keşif kartı ${f.id}: ${k} eksik`);
+  if (!FACT_AREAS.includes(f.area)) errors.push(`Keşif kartı ${f.id}: geçersiz alan ${f.area}`);
+  if (!FACT_FORMATS.includes(f.format)) errors.push(`Keşif kartı ${f.id}: geçersiz biçim ${f.format}`);
+  if (!['draft', 'source_checked'].includes(f.status)) errors.push(`Keşif kartı ${f.id}: durum yalnızca draft ya da source_checked olabilir`);
+  if (!f.sourceIds.length) errors.push(`Keşif kartı ${f.id}: kaynak zorunlu`);
+  for (const sid of f.sourceIds) if (!sourceById.has(sid)) errors.push(`Keşif kartı ${f.id}: bilinmeyen kaynak ${sid}`);
+  if (f.status === 'source_checked') for (const sid of f.sourceIds) if (sourceChecks[sid]?.status !== 'passed') errors.push(`Keşif kartı ${f.id}: kaynak ${sid} denetimden geçmedi`);
+  if (f.format === 'onthisday' && !/^\d{2}-\d{2}$/.test(f.date ?? '')) errors.push(`Keşif kartı ${f.id}: 'Tarihte bugün' için date (AA-GG) gerekli`);
+  if (f.lessonId && !lessonIds.has(f.lessonId)) errors.push(`Keşif kartı ${f.id}: bilinmeyen ders ${f.lessonId}`);
+  const key = norm(f.title);
+  if (factTitles.has(key)) errors.push(`Keşif kartı ${f.id}: aynı başlık iki kez`);
+  factTitles.add(key);
+  const it = f.interaction;
+  if (it) {
+    const ok =
+      (it.type === 'truefalse' && isStr(it.statement) && typeof it.answer === 'boolean' && isStr(it.explain)) ||
+      (it.type === 'predict' && isStrList(it.options, 2) && it.answerIndex >= 0 && it.answerIndex < it.options.length && isStr(it.question)) ||
+      (it.type === 'bars' && isStr(it.unit) && Array.isArray(it.items) && it.items.length >= 2 && it.items.every(([l, v]) => isStr(l) && v > 0));
+    if (!ok) errors.push(`Keşif kartı ${f.id}: etkileşim hatalı`);
+  }
+}
+
 if (errors.length) {
   console.error(`İçerik doğrulaması BAŞARISIZ (${errors.length} hata):\n- ` + errors.slice(0, 50).join('\n- '));
   process.exit(1);
@@ -290,7 +369,7 @@ if (errors.length) {
 
 // ---------- yaz ----------
 const lines = (arr) => '[\n' + arr.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n';
-const files = { categories, topics, lessons, flashcards, questions, sources };
+const files = { categories, topics, lessons, flashcards, questions, sources, methods, activities, facts };
 const bodies = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, lines(v)]));
 const version = createHash('sha256').update(Object.values(bodies).join('')).digest('hex').slice(0, 12);
 const counts = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, v.length]));

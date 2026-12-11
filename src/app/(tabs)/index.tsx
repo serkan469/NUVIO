@@ -13,13 +13,16 @@ import { Caption, Heading, Label, Title } from '@/components/Typography';
 import { WeekChart } from '@/components/WeekChart';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
-import { getCategories, getLessonOfTheDay, getRecommendations, type LessonSummary } from '@/services/content';
+import { getCategories, getLessonOfTheDay, getLessonSummaries, type LessonSummary } from '@/services/content';
+import { getFactOfTheDay } from '@/services/discover';
+import { getLessonIdsForMethod, getMethodStats, pickMethodOfTheDay } from '@/services/learning';
 import { getPlanProgress, getTodayPlan } from '@/services/plan';
 import { getPreferences } from '@/services/preferences';
 import { getCategoryProgress, getContinueLesson, getStats } from '@/services/progress';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { categoryStyle, radius, softShadow, tint } from '@/theme/tokens';
 import { LEVEL_LABEL } from '@/types/content';
+import { FACT_AREA_LABEL, FACT_FORMAT_LABEL } from '@/types/learning';
 
 function greeting(hour: number): string {
   if (hour < 6) return 'İyi geceler';
@@ -29,26 +32,30 @@ function greeting(hour: number): string {
 }
 
 /**
- * Ana Sayfa (Nuvio): yazı markası, karşılama, günlük hedef, kişisel plan, kaldığın yerden devam,
- * hızlı eylemler (tekrar dahil), ilgi alanlarına hızlı geçiş, günün bilgisi ve haftalık özet.
+ * Ana Sayfa (Nuvio). Sıra: bugün ne öğreniyoruz (karşılama + günlük hedef) → kişisel plan →
+ * günün şaşırtıcı bilgisi → günün öğrenme tekniği → rastgele keşif → kaldığın yerden devam →
+ * hızlı eylemler → kategoriler → haftalık özet.
  * Seri göstergesi isteğe bağlıdır (Profil). Bütün değerler veritabanından gelir.
  */
 export default function HomeScreen() {
   const { colors, isDark } = useAppTheme();
   const q = useDbQuery(
     async (db) => {
-      const [stats, cont, today, categories, progress, recs, prefs, plan] = await Promise.all([
+      const [stats, cont, today, categories, progress, prefs, plan, methodStats] = await Promise.all([
         getStats(db),
         getContinueLesson(db),
         getLessonOfTheDay(db),
         getCategories(db),
         getCategoryProgress(db),
-        getRecommendations(db, 3),
         getPreferences(db),
         getTodayPlan(db),
+        getMethodStats(db),
       ]);
       const planProgress = await getPlanProgress(db, plan);
-      return { stats, cont, today, categories, progress, recs, prefs, plan, planProgress };
+      const method = pickMethodOfTheDay(methodStats);
+      const methodLessons = await getLessonSummaries(db, getLessonIdsForMethod(method.id));
+      const methodLesson = methodLessons.find((l) => l.status !== 'completed') ?? methodLessons[0] ?? null;
+      return { stats, cont, today, categories, progress, prefs, plan, planProgress, method, methodLesson };
     },
     [],
   );
@@ -56,11 +63,11 @@ export default function HomeScreen() {
   const header = <HomeHeader />;
   if (q.error) return <Screen>{header}<ErrorState error={q.error} onRetry={q.reload} /></Screen>;
   if (!q.data) return <Screen>{header}<LoadingState /></Screen>;
-  const { stats, cont, today, categories, progress, recs, prefs, plan, planProgress } = q.data;
+  const { stats, cont, today, categories, progress, prefs, plan, planProgress, method, methodLesson } = q.data;
+  const fact = getFactOfTheDay();
 
-  // Devam edilecek bir ders yoksa ana kart günün dersini önerir; "Günün önerisi" o zaman başka bir ders olur.
+  // Devam edilecek bir ders yoksa ana kart günün dersini önerir.
   const hero: LessonSummary | null = cont ?? today;
-  const suggestion = (cont && today && today.id !== cont.id ? today : recs.find((l) => l.id !== hero?.id)) ?? null;
   const practiceLesson = cont ?? today;
 
   const goal = Math.max(1, stats.dailyGoal);
@@ -118,6 +125,58 @@ export default function HomeScreen() {
       {/* Kişisel plan */}
       <PlanCard plan={plan} progress={planProgress} onChanged={q.reload} />
 
+      {/* Günün şaşırtıcı bilgisi */}
+      <Card onPress={() => router.push(routes.discover(fact.id))} accessibilityLabel={`Günün şaşırtıcı bilgisi: ${fact.title}`}>
+        <View style={styles.suggestRow}>
+          <View style={[styles.iconBox, { backgroundColor: tint(colors.gold, isDark ? 0.22 : 0.18) }]}>
+            <Icon name="bulb" size={22} color={colors.gold} />
+          </View>
+          <View style={styles.flex}>
+            <Caption color={colors.primary} style={styles.bold}>{`Günün şaşırtıcı bilgisi · ${FACT_AREA_LABEL[fact.area]}`}</Caption>
+            <Heading numberOfLines={2}>{fact.title}</Heading>
+            <Caption numberOfLines={2}>{fact.hook}</Caption>
+          </View>
+          <Icon name="chevron-forward" size={20} color={colors.text2} />
+        </View>
+      </Card>
+
+      {/* Günün öğrenme tekniği */}
+      <Card accessibilityLabel={`Günün öğrenme tekniği: ${method.title}`}>
+        <View style={styles.suggestRow}>
+          <View style={[styles.iconBox, { backgroundColor: colors.primarySoft }]}>
+            <Icon name={method.icon as IconName} size={22} color={colors.primary} />
+          </View>
+          <View style={styles.flex}>
+            <Caption color={colors.primary} style={styles.bold}>Günün öğrenme tekniği</Caption>
+            <Heading numberOfLines={2}>{method.title}</Heading>
+            <Caption numberOfLines={3}>{method.how}</Caption>
+          </View>
+        </View>
+        <View style={styles.rowBtns}>
+          <Button title="Nasıl çalışır?" variant="secondary" onPress={() => router.push(routes.method(method.id))} />
+          {methodLesson ? (
+            <Button title="Dene" icon="play" hint={methodLesson.title} onPress={() => router.push(routes.learn(methodLesson.id))} />
+          ) : null}
+        </View>
+      </Card>
+
+      {/* Rastgele keşif */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Rastgele keşfet: genel kültürden şaşırtıcı bir bilgi"
+        onPress={() => router.push(routes.discover())}
+        style={({ pressed }) => [styles.discover, { backgroundColor: colors.card, borderColor: colors.accentSoft, opacity: pressed ? 0.85 : 1 }]}
+      >
+        <View style={[styles.iconBox, { backgroundColor: colors.primarySoft }]}>
+          <Icon name="shuffle" size={22} color={colors.primary} />
+        </View>
+        <View style={styles.flex}>
+          <Heading>Rastgele keşfet</Heading>
+          <Caption numberOfLines={1}>{`${FACT_FORMAT_LABEL.didyouknow} · ${FACT_FORMAT_LABEL.truefalse} · ${FACT_FORMAT_LABEL.onthisday}`}</Caption>
+        </View>
+        <Icon name="chevron-forward" size={20} color={colors.text2} />
+      </Pressable>
+
       {/* Kaldığın yerden devam / ilk ders */}
       {hero ? (
         <View style={[styles.hero, { backgroundColor: colors.primaryFill }]}>
@@ -170,6 +229,7 @@ export default function HomeScreen() {
           disabled={!practiceLesson}
           onPress={() => practiceLesson && router.push(routes.quiz({ type: 'lesson', id: practiceLesson.id }))}
         />
+        <QuickAction icon="shuffle" title="Karışık" detail="Alıştırma" color={colors.success} onPress={() => router.push(routes.quiz({ type: 'mixed' }))} />
         <QuickAction
           icon="refresh-outline"
           title="Tekrar Et"
@@ -205,23 +265,6 @@ export default function HomeScreen() {
           );
         })}
       </View>
-
-      {/* Günün bilgisi */}
-      {suggestion ? (
-        <Card onPress={() => router.push(routes.lesson(suggestion.id))} accessibilityLabel={`Günün bilgisi: ${suggestion.title}`}>
-          <View style={styles.suggestRow}>
-            <View style={[styles.iconBox, { backgroundColor: tint(colors.gold, isDark ? 0.22 : 0.18) }]}>
-              <Icon name="bulb" size={22} color={colors.gold} />
-            </View>
-            <View style={styles.flex}>
-              <Caption color={colors.primary} style={styles.bold}>Günün bilgisi</Caption>
-              <Heading numberOfLines={2}>{suggestion.title}</Heading>
-              <Caption numberOfLines={2}>{`${suggestion.minutes} dakikada ${LEVEL_LABEL[suggestion.level].toLocaleLowerCase('tr')} seviye bir ders`}</Caption>
-            </View>
-            <Icon name="chevron-forward" size={20} color={colors.text2} />
-          </View>
-        </Card>
-      ) : null}
 
       {/* Haftalık ilerleme */}
       <SectionHeader title="Haftalık ilerleme" action="Detaylar" onAction={() => router.push(routes.progress)} />
@@ -343,6 +386,8 @@ const styles = StyleSheet.create({
   cat: { flexBasis: '46%', flexGrow: 1, gap: 10 },
   catTitle: { fontSize: 15 },
   suggestRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowBtns: { flexDirection: 'row', gap: 10 },
+  discover: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: radius.xl, padding: 14 },
   activity: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   activityTitle: { fontSize: 15 },
 });

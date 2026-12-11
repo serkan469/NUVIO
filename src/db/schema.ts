@@ -228,6 +228,30 @@ export const MIGRATIONS: string[] = [
     created_at INTEGER NOT NULL
   );
   `,
+
+  // 4: Öğrenme yöntemleri ve Genel Kültür keşfi. Yalnızca yeni tablolar eklenir; mevcut veriye dokunulmaz.
+  //    Etkinlik ve keşif kartı içerikleri uygulamayla gelen JSON'dan okunur (src/data/activities.json,
+  //    facts.json); burada yalnızca kullanıcının sonuçları tutulur.
+  `
+  CREATE TABLE activity_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    activity_id TEXT NOT NULL,
+    lesson_id TEXT NOT NULL,
+    method TEXT NOT NULL,
+    outcome TEXT NOT NULL CHECK (outcome IN ('correct', 'incorrect', 'done', 'skipped')),
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX idx_activity_lesson ON activity_results (lesson_id, created_at DESC);
+  CREATE INDEX idx_activity_method ON activity_results (method);
+  CREATE TABLE fact_views (
+    fact_id TEXT PRIMARY KEY NOT NULL,
+    first_seen_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL,
+    times INTEGER NOT NULL DEFAULT 1,
+    reaction TEXT CHECK (reaction IN ('like', 'more', 'dislike')),
+    answered_correct INTEGER
+  );
+  `,
 ];
 
 /** Kullanıcıya ait tablolar (dışa aktarma ve sıfırlama bu listeyi kullanır) */
@@ -242,4 +266,6 @@ export const USER_TABLES = [
   'user_interests',
   'user_language_levels',
   'daily_plans',
+  'activity_results',
+  'fact_views',
 ] as const;

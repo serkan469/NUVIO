@@ -69,7 +69,15 @@ function check(name, ok, info = '') {
     const ht = await text();
     check('ana sayfa: yalnızca seçilen ilgi alanları', ht.includes('İlgi alanların') && ht.includes('Zihin ve Zekâ Gelişimi') && !ht.includes('Genel Kültür'));
     check('ana sayfa: hızlı eylemler', (await hasText('Kart Çalış')) && (await hasText('Test Çöz')));
-    check('ana sayfa: günün bilgisi', await hasText('Günün bilgisi'));
+    check('ana sayfa: günün şaşırtıcı bilgisi', await hasText('Günün şaşırtıcı bilgisi'));
+    check('ana sayfa: günün öğrenme tekniği', await hasText('Günün öğrenme tekniği'));
+    check('ana sayfa: rastgele keşif', await hasText('Rastgele keşfet'));
+    {
+      // Bölüm sırası: plan → şaşırtıcı bilgi → teknik → keşif → kategoriler
+      const t = await text();
+      const order = ['Bugünkü planın', 'Günün şaşırtıcı bilgisi', 'Günün öğrenme tekniği', 'Rastgele keşfet', 'İlgi alanların'].map((x) => t.indexOf(x));
+      check('ana sayfa: bölüm sırası', order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), JSON.stringify(order));
+    }
     check('ana sayfa: haftalık özet boş durumu', await hasText('Bu hafta henüz çalışmadın'));
     await shot('01-ana-sayfa');
 
@@ -191,6 +199,84 @@ function check(name, ok, info = '') {
     await click('Kart Çalış', { exact: true });
     check('hızlı eylem: Kart Çalış kart ekranını açar', await hasText('Kart 1 /', 20000));
     await shot('13-ana-sayfa-koyu');
+
+    // 10b) Öğrenme yöntemleri akışı
+    await page.goto(BASE + '/icerik/mind-memory-1');
+    check('ders: öğrenme yöntemleri kutusu', await hasText('Bu derste öğrenme yöntemleri', 20000));
+    await click('Öğrenmeye başla', { exact: true }).catch(() => click('Yeniden öğren', { exact: true }));
+    check('akış: ilk adım', await hasText('Adım 1 /', 20000));
+    check('akış: yöntem etiketi', await hasText('Aktif hatırlama'));
+    await shot('20-akis-tahmin');
+    await click('4', { exact: true });
+    check('akış: tahmin geri bildirimi', (await hasText('Tahminin doğru', 5000)) || (await hasText('Doğrusu şu', 1000)));
+    await click('Devam', { exact: true });
+    await click('Başlat (6 sn)', { exact: true });
+    check('akış: hafıza egzersizi harfleri gösteriyor', await hasText('6 sn', 3000));
+    await shot('21-akis-hafiza');
+    await page.getByPlaceholder('Hatırladığın sırayla yaz').waitFor({ timeout: 12000 });
+    await page.getByPlaceholder('Hatırladığın sırayla yaz').fill('THY PTT TRT');
+    await click('Kontrol et', { exact: true });
+    check('akış: hafıza egzersizi doğru puanlanıyor', await hasText('Tamamı doğru', 5000));
+    await click('Devam', { exact: true });
+    check('akış: benzetme ve sınırı', await hasText('Benzetmenin sınırı', 5000));
+    await shot('22-akis-benzetme');
+    await click('Anladım', { exact: true });
+    // Son adım: dersin sorusuyla hatırlama kontrolü (ilk seçenek)
+    await page.locator('[role="button"]').filter({ visible: true }).nth(1).waitFor({ timeout: 5000 });
+    const before = await text();
+    check('akış: son adım hatırlama kontrolü', /Adım \d+ \/ \d+/.test(before));
+    const opts = page.getByRole('button').filter({ visible: true });
+    // "Kapat" düğmesi dışındaki ilk seçenek
+    for (let i = 0; i < (await opts.count()); i++) {
+      const label = (await opts.nth(i).getAttribute('aria-label')) || '';
+      if (label !== 'Kapat' && !/Yöntem:/.test(label)) {
+        await opts.nth(i).click();
+        break;
+      }
+    }
+    await click('Devam', { exact: true });
+    check('akış: özet ekranı', (await hasText('Ders tamamlandı!', 8000)) || (await hasText('Akış tamamlandı', 1000)));
+    check('akış: kullanılan yöntemler listesi', await hasText('Bu derste kullandığın yöntemler'));
+    await shot('23-akis-ozet');
+
+    await page.goto(BASE + '/yontemler');
+    check('yöntemler: katalog açılıyor', await hasText('Nasıl öğreniyoruz?', 20000));
+    const ym = await text();
+    check('yöntemler: 11 yöntem ve kanıt düzeyleri', ['Aktif hatırlama', 'Aralıklı tekrar', 'Feynman', 'Hikâyeleştirme', 'Analoji', 'Görsel ve işitsel', 'Senaryo', 'Sokratik', 'Karşılaştırmalı', 'Karışık alıştırma', 'Dikkat ve hafıza'].every((x) => ym.includes(x)) && ym.includes('Güçlü kanıt') && ym.includes('Sınırlı kanıt'));
+    await shot('24-yontemler');
+    await click('Aktif hatırlama', { exact: true });
+    check('yöntem detayı: kanıt ve kaynak', (await hasText('Araştırmalar ne diyor?', 15000)) && (await hasText('Roediger')));
+    check('yöntem detayı: kullanım kaydı', await hasText('adım tamamladın'));
+    await shot('25-yontem-detay');
+
+    await page.goto(BASE + '/yontem/interleaved');
+    await click('Karışık alıştırma başlat', { exact: true });
+    check('karışık alıştırma testi açılıyor', (await hasText('Karışık alıştırma', 20000)) && (await hasText('Soru 1', 20000).catch(() => false) || (await hasText('1 /', 1000))));
+    await shot('26-karisik');
+
+    await page.goto(BASE + '/kesif');
+    check('keşif: kart açılıyor', await hasText('Yeni keşif', 20000));
+    check('keşif: kaynak gösteriliyor', await hasText('Kaynak'));
+    const k1 = await text();
+    await click('Yeni keşif', { exact: true });
+    await page.waitForTimeout(800);
+    const k2 = await text();
+    check('keşif: yeni kart farklı', k1 !== k2);
+    await click('Daha fazla böyle', { exact: true });
+    await page.waitForTimeout(800);
+    check('keşif: alan filtresi seçildi', /✓ (Tarih|Coğrafya|Bilim|Uzay|İnsan vücudu|Hayvanlar|Teknoloji|Psikoloji|Arkeoloji|Kültürler|Şaşırtıcı bilim)/.test(await text()));
+    await shot('27-kesif');
+
+    // Dar ekran (320 px): yatay taşma olmamalı
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const url of ['/', '/kesif', '/yontemler', '/ogren/psy-social-bystander', '/icerik/psy-social-bystander']) {
+      await page.goto(BASE + url);
+      await page.waitForTimeout(2500);
+      const w = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+      check(`320 px taşma yok: ${url}`, w <= 321, `genişlik ${w}`);
+      await shot(`30-dar${url.replace(/\//g, '_')}`);
+    }
+    await page.setViewportSize({ width: 393, height: 852 });
 
     // 11) Bulunamadı
     await page.goto(BASE + '/icerik/olmayan-ders');
