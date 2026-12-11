@@ -1,9 +1,18 @@
 /**
- * İçerik modeli: Kategori → Konu → Ders (bilgi/kelime kartları) → Sorular.
- * Veriler src/data/*.json dosyalarında durur; yeni kategori eklemek kod değişikliği gerektirmez.
+ * İçerik modeli: Kategori → Alt konu (Topic) → Ders (Lesson) → Kart (Flashcard) / Soru (Question).
+ * Veriler scripts/build-content.mjs ile src/data/*.json olarak üretilir ve ilk açılışta SQLite'a yüklenir.
+ * Yeni kategori veya alt konu eklemek kod değişikliği gerektirmez (content-src/taxonomy.mjs).
  */
 
 export type ID = string;
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+
+export const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
+export const LEVEL_LABEL: Record<Level, string> = {
+  beginner: 'Başlangıç',
+  intermediate: 'Orta',
+  advanced: 'İleri',
+};
 
 export interface Category {
   id: ID;
@@ -11,7 +20,6 @@ export interface Category {
   description: string;
   /** Kategori vurgu rengi (#RRGGBB) */
   color: string;
-  /** Sıralama */
   order: number;
 }
 
@@ -23,31 +31,35 @@ export interface Topic {
   order: number;
 }
 
-/** Bir dersin içindeki tek kart: kelime kartı ya da bilgi kartı */
-export type LessonCard =
-  | {
-      kind: 'word';
-      id: ID;
-      term: string;
-      phonetic?: string;
-      meaning: string;
-      example?: string;
-    }
-  | {
-      kind: 'fact';
-      id: ID;
-      title: string;
-      body: string;
-    };
+export interface LessonSection {
+  heading: string;
+  body: string;
+}
 
 export interface Lesson {
   id: ID;
   topicId: ID;
   title: string;
   summary: string;
+  level: Level;
   /** Tahmini süre (dakika) */
   minutes: number;
-  cards: LessonCard[];
+  /** 'original' (elle yazıldı) ya da 'deck:<id>' (yerel uygulama destesi) */
+  source: string;
+  sections: LessonSection[];
+  examples: string[];
+  order: number;
+}
+
+export interface Flashcard {
+  id: ID;
+  /** Kullanıcının kendi kartlarında null */
+  lessonId: ID | null;
+  front: string;
+  back: string;
+  detail?: string;
+  phonetic?: string;
+  example?: string;
 }
 
 export interface Question {
@@ -57,5 +69,14 @@ export interface Question {
   choices: string[];
   /** choices içindeki doğru cevabın sırası */
   answerIndex: number;
-  explanation?: string;
+  explanation: string;
+}
+
+export interface ContentBundle {
+  version: string;
+  categories: Category[];
+  topics: Topic[];
+  lessons: Lesson[];
+  flashcards: Flashcard[];
+  questions: Question[];
 }
