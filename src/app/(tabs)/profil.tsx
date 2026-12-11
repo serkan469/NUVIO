@@ -7,13 +7,15 @@ import { LogoHeader } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ErrorState, LoadingState } from '@/components/States';
-import { Body, Heading, Label, Title } from '@/components/Typography';
+import { Icon, type IconName } from '@/components/Icon';
+import { Body, Caption, Heading, Title } from '@/components/Typography';
 import { useDb } from '@/hooks/useDb';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { applyReminder } from '@/services/reminders';
 import { DAILY_GOAL_OPTIONS, getSettings, updateSettings } from '@/services/settings';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { tint } from '@/theme/tokens';
 import type { ThemePreference } from '@/types/progress';
 
 const THEMES: { value: ThemePreference; label: string }[] = [
@@ -23,15 +25,25 @@ const THEMES: { value: ThemePreference; label: string }[] = [
 ];
 const TIMES = ['08:00', '12:30', '18:00', '20:00', '22:00'];
 
-function Row({ title, subtitle, onPress }: { title: string; subtitle: string; onPress: () => void }) {
+function IconBox({ name, color }: { name: IconName; color: string }) {
+  const { isDark } = useAppTheme();
+  return (
+    <View style={[styles.iconBox, { backgroundColor: tint(color, isDark ? 0.22 : 0.12) }]}>
+      <Icon name={name} size={19} color={color} />
+    </View>
+  );
+}
+
+function Row({ title, subtitle, icon, color, onPress }: { title: string; subtitle: string; icon: IconName; color: string; onPress: () => void }) {
   const { colors } = useAppTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
+      <IconBox name={icon} color={color} />
       <View style={styles.flex}>
         <Heading style={styles.rowTitle}>{title}</Heading>
         <Body>{subtitle}</Body>
       </View>
-      <Heading color={colors.text2}>›</Heading>
+      <Icon name="chevron-forward" size={18} color={colors.text2} />
     </Pressable>
   );
 }
@@ -95,6 +107,7 @@ export default function ProfileScreen() {
       <SectionHeader title="Bildirimler" />
       <Card>
         <View style={styles.between}>
+          <IconBox name="notifications-outline" color={colors.primary} />
           <View style={styles.flex}>
             <Heading style={styles.rowTitle}>Günlük hatırlatma</Heading>
             <Body>{s.reminderEnabled ? `Her gün ${s.reminderTime}'da hatırlatılır` : 'Kapalı'}</Body>
@@ -104,12 +117,14 @@ export default function ProfileScreen() {
             value={s.reminderEnabled}
             disabled={busy}
             onValueChange={(v) => setReminder(v)}
-            trackColor={{ true: colors.primary, false: colors.surface2 }}
+            trackColor={{ true: colors.primary, false: colors.border }}
+            thumbColor="#FFFFFF"
+            ios_backgroundColor={colors.border}
           />
         </View>
         {s.reminderEnabled ? (
           <>
-            <Label>SAAT</Label>
+            <Caption style={styles.bold}>Saat</Caption>
             <ChipRow options={TIMES.map((t) => ({ value: t, label: t }))} value={s.reminderTime} onChange={(t) => setReminder(true, t)} />
           </>
         ) : null}
@@ -117,11 +132,11 @@ export default function ProfileScreen() {
 
       <SectionHeader title="Diğer" />
       <Card>
-        <Row title="Veri ve gizlilik" subtitle="Verilerini dışa aktar ya da sil" onPress={() => router.push(routes.privacy)} />
+        <Row icon="shield-checkmark-outline" color={colors.success} title="Veri ve gizlilik" subtitle="Verilerini dışa aktar ya da sil" onPress={() => router.push(routes.privacy)} />
         <View style={[styles.sep, { backgroundColor: colors.border }]} />
-        <Row title="Öğrenme geçmişi" subtitle="Son etkinliklerin" onPress={() => router.push(routes.history)} />
+        <Row icon="time-outline" color={colors.info} title="Öğrenme geçmişi" subtitle="Son etkinliklerin" onPress={() => router.push(routes.history)} />
         <View style={[styles.sep, { backgroundColor: colors.border }]} />
-        <Row title="Hakkında" subtitle="Sürüm, içerik ve kaynaklar" onPress={() => router.push(routes.about)} />
+        <Row icon="information-circle-outline" color={colors.secondary} title="Hakkında" subtitle="Sürüm, içerik ve kaynaklar" onPress={() => router.push(routes.about)} />
       </Card>
     </Screen>
   );
@@ -129,8 +144,10 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
-  rowTitle: { fontSize: 17 },
+  rowTitle: { fontSize: 16 },
+  bold: { fontWeight: '700' },
+  iconBox: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, gap: 2 },
   between: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  sep: { height: 1 },
+  sep: { height: 1, marginLeft: 50 },
 });

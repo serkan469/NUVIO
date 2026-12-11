@@ -83,8 +83,8 @@ export default function CardEditorScreen() {
         <TextField label="Açıklama" value={form.detail} onChangeText={set('detail')} placeholder="İsteğe bağlı not" multiline maxLength={500} />
         <TextField label="Örnek cümle" value={form.example} onChangeText={set('example')} placeholder="İsteğe bağlı" multiline maxLength={300} />
         {error ? <Body color={colors.danger}>{error}</Body> : null}
-        <Button title={id ? 'Kaydet' : 'Kartı ekle'} onPress={save} busy={saving} disabled={!form.front.trim() || !form.back.trim()} />
-        {id ? <Button title="Kartı sil" variant="danger" onPress={remove} /> : null}
+        <Button title={id ? 'Kaydet' : 'Kartı ekle'} icon={id ? 'checkmark' : 'add'} onPress={save} busy={saving} disabled={!form.front.trim() || !form.back.trim()} />
+        {id ? <Button title="Kartı sil" icon="trash-outline" variant="danger" onPress={remove} /> : null}
       </Screen>
     </KeyboardAvoidingView>
   );

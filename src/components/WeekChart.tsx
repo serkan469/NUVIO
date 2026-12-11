@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { DayActivity } from '@/services/progress';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { Label } from './Typography';
+import { Caption } from './Typography';
 
 /** Son 7 günün etkinlik çubukları (bugün vurgulu) */
 export function WeekChart({ days }: { days: DayActivity[] }) {
@@ -17,7 +17,7 @@ export function WeekChart({ days }: { days: DayActivity[] }) {
             <View style={[styles.track, { backgroundColor: colors.surface2 }]}>
               <View style={{ height: `${(d.count / max) * 100}%`, backgroundColor: today ? colors.primary : colors.accentSoft, borderRadius: 8 }} />
             </View>
-            <Label color={today ? colors.primary : undefined}>{d.label}</Label>
+            <Caption color={today ? colors.primary : undefined} style={{ fontWeight: today ? '700' : '500' }}>{d.label}</Caption>
           </View>
         );
       })}

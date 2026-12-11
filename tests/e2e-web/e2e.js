@@ -61,7 +61,7 @@ function check(name, ok, info = '') {
     await shot('03-konu');
     await click('Makine öğrenmesinin üç türü', { exact: true });
     check('ders detayı açılıyor', await hasText('Denetimli öğrenme'));
-    check('ders: seviye ve süre', (await hasText('ORTA')) && (await hasText('5 DK')));
+    check('ders: seviye ve süre', (await hasText('Orta')) && (await hasText('5 dk')));
     await shot('04-ders');
 
     // 3) Favori ders
@@ -70,16 +70,16 @@ function check(name, ok, info = '') {
 
     // 4) Kartlarla çalış
     await click('Kartlarla çalış');
-    check('kart çalışma ekranı', await hasText('KART 1 / 4'));
+    check('kart çalışma ekranı', await hasText('Kart 1 / 4'));
     await page.getByLabel(/Çevirmek için dokun/).filter({ visible: true }).first().click();
-    check('kart çevriliyor (arka yüz)', await hasText('ARKA YÜZ'));
+    check('kart çevriliyor (arka yüz)', await hasText('Arka yüz'));
     await shot('05-kart-arka');
     await click('Tekrar etmeliyim');
-    check('sonraki karta geçiş', await hasText('KART 2 / 4'));
+    check('sonraki karta geçiş', await hasText('Kart 2 / 4'));
     for (let i = 0; i < 3; i++) {
       await click('Biliyorum', { exact: true });
       // kayıt bitene kadar düğmeler kilitli: sonraki kartın gelmesini bekle
-      if (i < 2) await hasText(`KART ${i + 3} / 4`, 5000);
+      if (i < 2) await hasText(`Kart ${i + 3} / 4`, 5000);
     }
     check('tur tamamlandı ekranı', await hasText('Tur tamamlandı'));
     check('sayım doğru (3 biliyorum, 1 tekrar)', await hasText('3 biliyorum · 1 tekrar'));
@@ -89,11 +89,11 @@ function check(name, ok, info = '') {
 
     // 5) Test
     await click('Teste başla');
-    check('test ekranı', await hasText('SORU 1 / 3'));
+    check('test ekranı', await hasText('Soru 1 / 3'));
     for (let i = 0; i < 3; i++) {
       // her zaman A şıkkını seç
       await page.getByLabel(/^A şıkkı/).filter({ visible: true }).first().click();
-      check(`soru ${i + 1}: geri bildirim gösteriliyor`, (await hasText('DOĞRU', 5000)) || (await hasText('YANLIŞ', 5000)));
+      check(`soru ${i + 1}: geri bildirim gösteriliyor`, (await hasText('Doğru', 5000)) || (await hasText('Yanlış', 5000)));
       if (i === 0) await shot('07-test-cevap');
       await click(i === 2 ? 'Sonucu gör' : 'Sonraki soru');
     }
@@ -124,7 +124,7 @@ function check(name, ok, info = '') {
 
     // 8) İlerleme
     await page.goto(BASE + '/ilerleme');
-    check('ilerleme: istatistikler', await hasText('ÖĞRENİLEN KART', 20000));
+    check('ilerleme: istatistikler', await hasText('Öğrenilen kart', 20000));
     const pt = await text();
     check('ilerleme: tamamlanan ders sayısı 1', /1\s*\n?\s*TAMAMLANAN DERS/i.test(pt) || pt.includes('TAMAMLANAN DERS'));
     check('ilerleme: test geçmişi', pt.includes('Makine öğrenmesinin üç türü'));
@@ -155,7 +155,7 @@ function check(name, ok, info = '') {
     check('ana sayfa: haftalık etkinlik sayısı', await hasText('Bu hafta'));
     await shot('13-ana-sayfa-dolu');
     await click('Kart Çalış', { exact: true });
-    check('hızlı eylem: Kart Çalış kart ekranını açar', await hasText('KART 1 /', 20000));
+    check('hızlı eylem: Kart Çalış kart ekranını açar', await hasText('Kart 1 /', 20000));
     await shot('13-ana-sayfa-koyu');
 
     // 11) Bulunamadı

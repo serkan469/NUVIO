@@ -6,7 +6,7 @@ import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ErrorState, LoadingState } from '@/components/States';
-import { Body, Heading, Label } from '@/components/Typography';
+import { Body, Caption, Heading } from '@/components/Typography';
 import { useDb } from '@/hooks/useDb';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
@@ -94,7 +94,7 @@ export default function PrivacyScreen() {
           {Object.entries(q.data)
             .filter(([k]) => NAMES[k])
             .map(([k, n]) => (
-              <Label key={k}>{`${NAMES[k]}: ${k === 'user_settings' ? Math.max(0, n - 1) : n}`.toLocaleUpperCase('tr')}</Label>
+              <Caption key={k}>{`${NAMES[k]}: ${k === 'user_settings' ? Math.max(0, n - 1) : n}`}</Caption>
             ))}
         </Card>
       )}

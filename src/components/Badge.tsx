@@ -1,14 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { LEVEL_LABEL, type Level } from '@/types/content';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, tint } from '@/theme/tokens';
 
+/** Küçük etiket: yumuşak renkli zemin (ya da dolgulu) */
 export function Badge({ text, color, filled }: { text: string; color?: string; filled?: boolean }) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const c = color ?? colors.text2;
   return (
-    <View style={[styles.badge, { borderColor: c, backgroundColor: filled ? c : 'transparent' }]}>
-      <Text style={[styles.text, { color: filled ? colors.onInk : c }]}>{text.toLocaleUpperCase('tr')}</Text>
+    <View style={[styles.badge, { backgroundColor: filled ? c : tint(c, isDark ? 0.24 : 0.12) }]}>
+      <Text style={[styles.text, { color: filled ? colors.onInk : c }]}>{text}</Text>
     </View>
   );
 }
@@ -20,6 +21,6 @@ export function LevelBadge({ level }: { level: Level }) {
 }
 
 const styles = StyleSheet.create({
-  badge: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
-  text: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+  badge: { borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
+  text: { fontSize: 11, fontWeight: '700' },
 });

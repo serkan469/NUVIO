@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { Icon } from './Icon';
 
 /** Yıldız düğmesi: favoriye ekle / çıkar */
 export function FavoriteButton({ active, onPress, label }: { active: boolean; onPress: () => void; label?: string }) {
@@ -13,9 +14,9 @@ export function FavoriteButton({ active, onPress, label }: { active: boolean; on
       hitSlop={12}
       style={styles.btn}
     >
-      <Text style={[styles.star, { color: active ? colors.accent : colors.text2 }]}>{active ? '★' : '☆'}</Text>
+      <Icon name={active ? 'star' : 'star-outline'} size={23} color={active ? colors.gold : colors.text2} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({ btn: { padding: 4 }, star: { fontSize: 24, lineHeight: 28 } });
+const styles = StyleSheet.create({ btn: { padding: 4 } });

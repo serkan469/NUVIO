@@ -1,21 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { ProgressBar } from '@/components/ProgressBar';
+import { CategoryHeader } from '@/components/CategoryHeader';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Body, Heading, Label, Title } from '@/components/Typography';
+import { TopicCard } from '@/components/TopicCard';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { getCategory, getTopics } from '@/services/content';
-import { useAppTheme } from '@/theme/ThemeProvider';
-import { categoryStyle } from '@/theme/tokens';
 
 /** Kategori: alt kategoriler + kategori testi */
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { isDark } = useAppTheme();
   const q = useDbQuery(async (db) => {
     const category = id ? await getCategory(db, id) : null;
     return { category, topics: category ? await getTopics(db, category.id) : [] };
@@ -36,20 +32,12 @@ export default function CategoryScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: category.title }} />
-      <Title>{category.title}</Title>
-      <Body>{category.description}</Body>
-      <ProgressBar value={total ? done / total : 0} color={categoryStyle(category.id, isDark).color} />
-      <Label>{`${done} / ${total} DERS TAMAMLANDI`}</Label>
-      <Button title="Kategori testine başla" onPress={() => router.push(routes.quiz({ type: 'category', id: category.id }))} />
+      <CategoryHeader categoryId={category.id} title={category.title} description={category.description} done={done} total={total} />
+      <Button title="Kategori testine başla" icon="trophy-outline" onPress={() => router.push(routes.quiz({ type: 'category', id: category.id }))} />
       <SectionHeader title={`${topics.length} alt kategori`} />
       {topics.length === 0 ? <EmptyState title="Henüz konu yok" message="Bu kategoriye yakında içerik eklenecek." /> : null}
       {topics.map((t) => (
-        <Card key={t.id} onPress={() => router.push(routes.topic(t.id))} accessibilityLabel={t.title}>
-          <Heading>{t.title}</Heading>
-          <Body>{t.description}</Body>
-          <ProgressBar value={t.lessonCount ? t.completedCount / t.lessonCount : 0} height={6} />
-          <Label>{`${t.completedCount} / ${t.lessonCount} DERS`}</Label>
-        </Card>
+        <TopicCard key={t.id} topic={t} />
       ))}
     </Screen>
   );

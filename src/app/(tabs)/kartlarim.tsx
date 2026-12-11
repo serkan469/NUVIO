@@ -9,7 +9,8 @@ import { LessonRow } from '@/components/LessonRow';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Body, Heading, Label, Title } from '@/components/Typography';
+import { Icon } from '@/components/Icon';
+import { Body, Caption, Heading, Title } from '@/components/Typography';
 import { useDb } from '@/hooks/useDb';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
@@ -17,6 +18,7 @@ import { getCustomCards, getDueCards } from '@/services/cards';
 import { getFavoriteCards, getFavoriteLessons, removeFavorite } from '@/services/favorites';
 import { getMistakeQuestionIds } from '@/services/quiz';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { softShadow, tint } from '@/theme/tokens';
 import type { Flashcard } from '@/types/content';
 
 type Tab = 'review' | 'saved' | 'lessons' | 'custom';
@@ -24,7 +26,7 @@ type Tab = 'review' | 'saved' | 'lessons' | 'custom';
 /** Kartlarım: tekrar edilecekler, kaydedilen kelimeler, favori dersler, kişisel kartlar */
 export default function MyCardsScreen() {
   const db = useDb();
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const [tab, setTab] = useState<Tab>('review');
   const q = useDbQuery(async (d) => {
     const [due, saved, lessons, custom, mistakes] = await Promise.all([
@@ -58,13 +60,18 @@ export default function MyCardsScreen() {
       <View style={styles.cardTop}>
         <View style={styles.flex}>
           <Heading>{c.front}</Heading>
-          {c.phonetic ? <Label>{c.phonetic}</Label> : null}
+          {c.phonetic ? <Caption>{c.phonetic}</Caption> : null}
         </View>
         {onStar ? <FavoriteButton active onPress={onStar} label={c.front} /> : null}
       </View>
-      <Heading color={colors.accent}>{c.back}</Heading>
+      <Heading color={colors.primary}>{c.back}</Heading>
       {c.detail ? <Body numberOfLines={3}>{c.detail}</Body> : null}
-      {onEdit ? <Label color={colors.primary}>DÜZENLEMEK İÇİN DOKUN</Label> : null}
+      {onEdit ? (
+        <View style={styles.meta}>
+          <Icon name="create-outline" size={14} color={colors.primary} />
+          <Caption color={colors.primary}>Düzenlemek için dokun</Caption>
+        </View>
+      ) : null}
     </Card>
   );
 
@@ -74,17 +81,27 @@ export default function MyCardsScreen() {
   else if (tab === 'review') {
     body = (
       <>
-        <Card style={{ backgroundColor: colors.text, borderColor: colors.text }}>
-          <Label color={colors.onInk}>ARALIKLI TEKRAR</Label>
-          <Heading color={colors.onInk}>{q.data.due.length ? `${q.data.due.length} kartın tekrar zamanı geldi` : 'Şimdilik tekrar edilecek kart yok'}</Heading>
-          <Body color={colors.onInk}>“Tekrar etmeliyim” dediğin kartlar hemen, “Biliyorum” dediklerin giderek uzayan aralıklarla burada belirir.</Body>
-          {q.data.due.length ? <Button title="Tekrara başla" variant="secondary" onPress={() => router.push(routes.study({ type: 'due' }))} /> : null}
-        </Card>
+        <View style={[styles.hero, { backgroundColor: colors.primary }, softShadow(colors.primary, isDark)]}>
+          <View style={styles.meta}>
+            <Icon name="repeat" size={16} color="rgba(255,255,255,0.85)" />
+            <Caption color="rgba(255,255,255,0.85)" style={styles.bold}>Aralıklı tekrar</Caption>
+          </View>
+          <Heading color="#FFFFFF">{q.data.due.length ? `${q.data.due.length} kartın tekrar zamanı geldi` : 'Şimdilik tekrar edilecek kart yok'}</Heading>
+          <Body color="rgba(255,255,255,0.88)">“Tekrar etmeliyim” dediğin kartlar hemen, “Biliyorum” dediklerin giderek uzayan aralıklarla burada belirir.</Body>
+          {q.data.due.length ? <Button title="Tekrara başla" icon="play" variant="light" onPress={() => router.push(routes.study({ type: 'due' }))} /> : null}
+        </View>
         {q.data.mistakes ? (
           <Card onPress={() => router.push(routes.quiz({ type: 'review' }))} accessibilityLabel="Yanlış yaptığın soruları tekrar çöz">
-            <Heading>{`${q.data.mistakes} yanlış soru`}</Heading>
-            <Body>Testlerde yanlış yaptığın soruları yeniden çöz.</Body>
-            <Label color={colors.primary}>YANLIŞLARIMI TEKRAR ET ›</Label>
+            <View style={styles.meta}>
+              <View style={[styles.iconBox, { backgroundColor: tint(colors.danger, 0.12) }]}>
+                <Icon name="alert-circle-outline" size={20} color={colors.danger} />
+              </View>
+              <View style={styles.flex}>
+                <Heading>{`${q.data.mistakes} yanlış soru`}</Heading>
+                <Body>Testlerde yanlış yaptığın soruları yeniden çöz.</Body>
+              </View>
+              <Icon name="chevron-forward" size={18} color={colors.text2} />
+            </View>
           </Card>
         ) : null}
         {q.data.due.length ? <SectionHeader title="Sıradaki kartlar" /> : null}
@@ -92,38 +109,38 @@ export default function MyCardsScreen() {
           <CardItem key={c.id} c={c} />
         ))}
         {!q.data.due.length && !q.data.mistakes ? (
-          <EmptyState title="Her şey güncel" message="Bir dersin kartlarını çalıştıkça tekrar listen burada oluşur." action="Keşfet" onAction={() => router.push(routes.explore)} />
+          <EmptyState icon="checkmark-done-outline" title="Her şey güncel" message="Bir dersin kartlarını çalıştıkça tekrar listen burada oluşur." action="Keşfet" onAction={() => router.push(routes.explore)} />
         ) : null}
       </>
     );
   } else if (tab === 'saved') {
     body = q.data.saved.length ? (
       <>
-        <Button title="Kaydedilenlerle çalış" onPress={() => router.push(routes.study({ type: 'favorites' }))} />
+        <Button title="Kaydedilenlerle çalış" icon="albums-outline" onPress={() => router.push(routes.study({ type: 'favorites' }))} />
         {q.data.saved.map((c) => (
           <CardItem key={c.id} c={c} onStar={() => unsave(c.id)} />
         ))}
       </>
     ) : (
-      <EmptyState title="Kaydedilen kelime yok" message="Ders ve kart ekranlarındaki ☆ işaretine dokunarak kelime kaydet." action="Keşfet" onAction={() => router.push(routes.explore)} />
+      <EmptyState icon="star-outline" title="Kaydedilen kelime yok" message="Ders ve kart ekranlarındaki yıldız işaretine dokunarak kelime kaydet." action="Keşfet" onAction={() => router.push(routes.explore)} />
     );
   } else if (tab === 'lessons') {
     body = q.data.lessons.length ? (
       q.data.lessons.map((l) => <LessonRow key={l.id} lesson={l} />)
     ) : (
-      <EmptyState title="Favori ders yok" message="Ders sayfasının sağ üstündeki ☆ ile dersleri favorilerine ekleyebilirsin." action="Keşfet" onAction={() => router.push(routes.explore)} />
+      <EmptyState icon="bookmark-outline" title="Favori ders yok" message="Ders sayfasının sağ üstündeki yıldız ile dersleri favorilerine ekleyebilirsin." action="Keşfet" onAction={() => router.push(routes.explore)} />
     );
   } else {
     body = (
       <>
         <View style={styles.row}>
-          <Button title="Yeni kart" onPress={() => router.push(routes.cardEditor())} />
-          {q.data.custom.length ? <Button title="Çalış" variant="secondary" onPress={() => router.push(routes.study({ type: 'custom' }))} /> : null}
+          <Button title="Yeni kart" icon="add" onPress={() => router.push(routes.cardEditor())} />
+          {q.data.custom.length ? <Button title="Çalış" icon="albums-outline" variant="secondary" onPress={() => router.push(routes.study({ type: 'custom' }))} /> : null}
         </View>
         {q.data.custom.length ? (
           q.data.custom.map((c) => <CardItem key={c.id} c={c} onEdit={() => router.push(routes.cardEditor(c.id))} />)
         ) : (
-          <EmptyState title="Kişisel kartın yok" message="Kendi kelimelerini ve notlarını kart olarak ekle; diğer kartlar gibi tekrar edebilirsin." />
+          <EmptyState icon="create-outline" title="Kişisel kartın yok" message="Kendi kelimelerini ve notlarını kart olarak ekle; diğer kartlar gibi tekrar edebilirsin." />
         )}
       </>
     );
@@ -142,4 +159,8 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', gap: 10 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bold: { fontWeight: '700' },
+  hero: { borderRadius: 20, padding: 18, gap: 10 },
+  iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

@@ -8,7 +8,8 @@ import { FlipCard } from '@/components/FlipCard';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Body, Heading, Label, Title } from '@/components/Typography';
+import { Icon } from '@/components/Icon';
+import { Body, Caption, Heading, Title } from '@/components/Typography';
 import { useDb } from '@/hooks/useDb';
 import { routes } from '@/navigation/routes';
 import { getStudyCards, parseStudyDeck, reviewCard, type ReviewResult } from '@/services/cards';
@@ -92,7 +93,7 @@ export default function StudyScreen() {
       deck.type === 'due'
         ? 'Şu anda tekrar zamanı gelmiş kart yok. Yeni kartlar çalıştıkça burada görünecek.'
         : deck.type === 'favorites'
-          ? 'Ders sayfalarındaki ☆ işaretine dokunarak kelime kaydedebilirsin.'
+          ? 'Ders sayfalarındaki yıldız işaretine dokunarak kelime kaydedebilirsin.'
           : deck.type === 'custom'
             ? 'Henüz kişisel kartın yok.'
             : 'Bu derste kart bulunmuyor.';
@@ -162,6 +163,7 @@ export default function StudyScreen() {
             {!lessonDone ? (
               <Button
                 title="Dersi tamamla"
+                icon="checkmark-circle-outline"
                 variant="success"
                 onPress={async () => {
                   try {
@@ -188,8 +190,13 @@ export default function StudyScreen() {
     <Screen>
       <Stack.Screen options={{ title, headerRight: () => <FavoriteButton active={favs.has(card.id)} onPress={onFav} label={`${card.front} kartını kaydet`} /> }} />
       <View style={styles.progressRow}>
-        <Label>{`KART ${index + 1} / ${cards.length}`}</Label>
-        <Label>{`✓ ${tally.known}  ↺ ${tally.again}`}</Label>
+        <Caption style={styles.bold}>{`Kart ${index + 1} / ${cards.length}`}</Caption>
+        <View style={styles.tally}>
+          <Icon name="checkmark-circle" size={15} color={colors.success} />
+          <Caption>{String(tally.known)}</Caption>
+          <Icon name="refresh-circle" size={15} color={colors.warning} />
+          <Caption>{String(tally.again)}</Caption>
+        </View>
       </View>
       <ProgressBar value={index / cards.length} />
       <FlipCard key={card.id} card={card} onFlip={setFlipped} />
@@ -203,7 +210,9 @@ export default function StudyScreen() {
 }
 
 const styles = StyleSheet.create({
-  progressRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tally: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bold: { fontWeight: '700' },
   actions: { flexDirection: 'row', gap: 10 },
   center: { textAlign: 'center' },
 });

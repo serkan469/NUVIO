@@ -5,15 +5,18 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ChipRow } from '@/components/Chip';
 import { LessonRow } from '@/components/LessonRow';
-import { ProgressBar } from '@/components/ProgressBar';
+import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { TextField } from '@/components/TextField';
-import { Body, Heading, Label, Title } from '@/components/Typography';
+import { TopicCard } from '@/components/TopicCard';
+import { Body, Heading, Title } from '@/components/Typography';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { getCategories, getLessons, getTopics } from '@/services/content';
+import { useAppTheme } from '@/theme/ThemeProvider';
+import { categoryStyle, tint } from '@/theme/tokens';
 import { LEVEL_LABEL, LEVELS, type Level } from '@/types/content';
 
 type LevelFilter = 'all' | Level;
@@ -34,6 +37,7 @@ function useDebounced<T>(value: T, ms = 250): T {
 
 /** Keşfet: kategoriler, alt kategoriler, arama ve filtreleme */
 export default function ExploreScreen() {
+  const { isDark } = useAppTheme();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<string>('all');
   const [level, setLevel] = useState<LevelFilter>('all');
@@ -69,6 +73,7 @@ export default function ExploreScreen() {
         autoCorrect={false}
         clearButtonMode="while-editing"
         accessibilityLabel="Arama"
+        icon="search"
       />
       {cats.error ? <ErrorState error={cats.error} onRetry={cats.reload} /> : <ChipRow options={catOptions} value={categoryId} onChange={setCategoryId} />}
       <ChipRow options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
@@ -100,7 +105,12 @@ export default function ExploreScreen() {
         <>
           {selectedCat ? (
             <Card>
-              <Heading>{selectedCat.title}</Heading>
+              <View style={styles.catRow}>
+                <View style={[styles.catIcon, { backgroundColor: tint(categoryStyle(selectedCat.id, isDark).color, isDark ? 0.22 : 0.12) }]}>
+                  <Icon name={categoryStyle(selectedCat.id, isDark).icon} size={22} color={categoryStyle(selectedCat.id, isDark).color} />
+                </View>
+                <Heading style={styles.flex}>{selectedCat.title}</Heading>
+              </View>
               <Body>{selectedCat.description}</Body>
               <View style={styles.actions}>
                 <Button title="Kategori sayfası" variant="secondary" onPress={() => router.push(routes.category(selectedCat.id))} />
@@ -116,14 +126,7 @@ export default function ExploreScreen() {
           ) : topics.data.length === 0 ? (
             <EmptyState title="Henüz konu yok" message="Bu kategoriye yakında içerik eklenecek." />
           ) : (
-            topics.data.map((t) => (
-              <Card key={t.id} onPress={() => router.push(routes.topic(t.id))} accessibilityLabel={`${t.title}, ${t.lessonCount} ders`}>
-                <Heading>{t.title}</Heading>
-                <Body>{t.description}</Body>
-                <ProgressBar value={t.lessonCount ? t.completedCount / t.lessonCount : 0} height={6} />
-                <Label>{`${t.completedCount} / ${t.lessonCount} DERS TAMAMLANDI`}</Label>
-              </Card>
-            ))
+            topics.data.map((t) => <TopicCard key={t.id} topic={t} />)
           )}
         </>
       )}
@@ -131,4 +134,9 @@ export default function ExploreScreen() {
   );
 }
 
-const styles = StyleSheet.create({ actions: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 4 } });
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 4 },
+  catRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  catIcon: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1 },
+});

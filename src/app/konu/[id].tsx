@@ -6,7 +6,7 @@ import { LessonRow } from '@/components/LessonRow';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Body, Label, Title } from '@/components/Typography';
+import { CategoryHeader } from '@/components/CategoryHeader';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { getCategory, getLessons, getTopic } from '@/services/content';
@@ -43,13 +43,17 @@ export default function TopicScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: topic.title }} />
-      {category ? <Label>{category.title.toLocaleUpperCase('tr')}</Label> : null}
-      <Title>{topic.title}</Title>
-      <Body>{topic.description}</Body>
-      <Label>{`${done} / ${lessons.length} DERS TAMAMLANDI`}</Label>
-      <Button title="Bu konudan test çöz" variant="secondary" onPress={() => router.push(routes.quiz({ type: 'topic', id: topic.id }))} />
+      <CategoryHeader
+        categoryId={topic.categoryId}
+        overline={category?.title}
+        title={topic.title}
+        description={topic.description}
+        done={done}
+        total={lessons.length}
+      />
+      <Button title="Bu konudan test çöz" icon="trophy-outline" variant="secondary" onPress={() => router.push(routes.quiz({ type: 'topic', id: topic.id }))} />
       {options.length > 2 ? <ChipRow options={options} value={level} onChange={setLevel} /> : null}
-      <SectionHeader title="Konular" />
+      <SectionHeader title="Dersler" />
       {shown.length === 0 ? <EmptyState title="Ders yok" message="Bu seviyede ders bulunmuyor." /> : null}
       {shown.map((l) => (
         <LessonRow key={l.id} lesson={l} />

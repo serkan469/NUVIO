@@ -3,7 +3,7 @@ import { Card } from '@/components/Card';
 import { LogoHeader } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
-import { Body, Heading, Label } from '@/components/Typography';
+import { Body, Caption, Heading } from '@/components/Typography';
 import meta from '@/data/meta.json';
 
 /** Hakkında: sürüm, içerik istatistikleri ve içerik kaynakları */
@@ -13,7 +13,7 @@ export default function AboutScreen() {
     <Screen>
       <LogoHeader />
       <Card>
-        <Label>{`SÜRÜM ${version} · İÇERİK ${meta.version}`}</Label>
+        <Caption>{`Sürüm ${version} · İçerik ${meta.version}`}</Caption>
         <Heading>Her gün biraz öğren</Heading>
         <Body>
           Nuvio; dil, teknoloji, genel kültür ve kişisel gelişim konularında kısa dersler, çevrilebilir kartlar ve testler sunan çevrimdışı bir öğrenme
@@ -23,8 +23,8 @@ export default function AboutScreen() {
 
       <SectionHeader title="İçerik" />
       <Card>
-        <Label>{`${meta.counts.categories} KATEGORİ · ${meta.counts.topics} ALT KATEGORİ · ${meta.counts.lessons} DERS`}</Label>
-        <Label>{`${meta.counts.flashcards} KART · ${meta.counts.questions} SORU`}</Label>
+        <Caption>{`${meta.counts.categories} kategori · ${meta.counts.topics} alt kategori · ${meta.counts.lessons} ders`}</Caption>
+        <Caption>{`${meta.counts.flashcards} kart · ${meta.counts.questions} soru`}</Caption>
         <Body>
           Dil, gramer, genel kültür ve kişisel gelişim dersleri bu uygulama için yazılmıştır; tarih ve olgular yaygın kabul gören kaynaklardaki bilgilere
           dayanır. Terim dersleri LEXICON’un iPhone ve Android sürümlerindeki {meta.deckTerms} terimlik destelerden otomatik oluşturulur; terim testlerindeki

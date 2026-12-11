@@ -8,7 +8,7 @@ export default function NotFoundScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Bulunamadı' }} />
-      <EmptyState title="Sayfa bulunamadı" message="Aradığın sayfa mevcut değil ya da taşınmış." action="Ana sayfaya dön" onAction={() => router.replace(routes.home)} />
+      <EmptyState icon="compass-outline" title="Sayfa bulunamadı" message="Aradığın sayfa mevcut değil ya da taşınmış." action="Ana sayfaya dön" onAction={() => router.replace(routes.home)} />
     </Screen>
   );
 }

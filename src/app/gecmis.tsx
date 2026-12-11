@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Heading, Label } from '@/components/Typography';
+import { Caption, Heading } from '@/components/Typography';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
 import { getHistory, type HistoryItem } from '@/services/progress';
@@ -35,7 +35,7 @@ export default function HistoryScreen() {
     <Screen>
       {q.data.map((h) => (
         <Card key={h.id} onPress={h.event === 'card_review' ? undefined : () => open(h)}>
-          <Label>{`${EVENT[h.event]} · ${relativeTime(h.createdAt)}`.toLocaleUpperCase('tr')}</Label>
+          <Caption>{`${EVENT[h.event]} · ${relativeTime(h.createdAt)}`}</Caption>
           <Heading numberOfLines={2}>{h.title}</Heading>
         </Card>
       ))}

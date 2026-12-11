@@ -8,7 +8,8 @@ import { FavoriteButton } from '@/components/FavoriteButton';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { Body, Heading, Label, Title } from '@/components/Typography';
+import { Icon } from '@/components/Icon';
+import { Body, Caption, Heading, Title } from '@/components/Typography';
 import { useDb } from '@/hooks/useDb';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { routes } from '@/navigation/routes';
@@ -97,8 +98,10 @@ export default function LessonScreen() {
         }}
       />
       {context ? (
-        <Pressable accessibilityRole="link" onPress={() => router.push(routes.topic(context.topic.id))}>
-          <Label color={colors.primary}>{`${context.category.title} › ${context.topic.title}`.toLocaleUpperCase('tr')}</Label>
+        <Pressable accessibilityRole="link" onPress={() => router.push(routes.topic(context.topic.id))} style={styles.crumb}>
+          <Caption color={colors.primary} style={styles.bold}>{context.category.title}</Caption>
+          <Icon name="chevron-forward" size={13} color={colors.primary} />
+          <Caption color={colors.primary} style={styles.bold}>{context.topic.title}</Caption>
         </Pressable>
       ) : null}
       <Title>{lesson.title}</Title>
@@ -109,7 +112,13 @@ export default function LessonScreen() {
         <Badge text={`${questions.length} soru`} />
         {completed ? <Badge text="Tamamlandı" color={colors.success} filled /> : null}
       </View>
-      <Body>{lesson.summary}</Body>
+      <View style={[styles.goal, { backgroundColor: colors.primarySoft }]}>
+        <Icon name="flag-outline" size={20} color={colors.primary} />
+        <View style={styles.flex}>
+          <Caption color={colors.primary} style={styles.bold}>Bu derste</Caption>
+          <Body style={{ color: colors.text }}>{lesson.summary}</Body>
+        </View>
+      </View>
 
       {lesson.sections.map((s, i) => (
         <View key={i} style={styles.section}>
@@ -120,7 +129,10 @@ export default function LessonScreen() {
 
       {lesson.examples.length ? (
         <Card style={{ backgroundColor: colors.surface2, borderColor: colors.surface2 }}>
-          <Label>ÖRNEKLER</Label>
+          <View style={styles.crumb}>
+            <Icon name="bulb-outline" size={17} color={colors.gold} />
+            <Caption color={colors.text} style={styles.bold}>Örnekler</Caption>
+          </View>
           {lesson.examples.map((e, i) => (
             <Body key={i} style={{ color: colors.text }}>{`• ${e}`}</Body>
           ))}
@@ -131,14 +143,15 @@ export default function LessonScreen() {
         <Button
           title={resumeAt ? `Kartlara devam et (${resumeAt + 1}/${cards.length})` : 'Kartlarla çalış'}
           onPress={() => router.push(routes.study({ type: 'lesson', id: lesson.id }))}
+          icon="albums-outline"
           disabled={!cards.length}
         />
-        <Button title="Teste başla" variant="secondary" onPress={() => router.push(routes.quiz({ type: 'lesson', id: lesson.id }))} disabled={!questions.length} />
+        <Button title="Teste başla" icon="trophy-outline" variant="secondary" onPress={() => router.push(routes.quiz({ type: 'lesson', id: lesson.id }))} disabled={!questions.length} />
       </View>
       {completed ? (
         <Body style={styles.center}>Bu dersi tamamladın. Kartları tekrar edebilir ya da testi yeniden çözebilirsin.</Body>
       ) : (
-        <Button title="Dersi tamamla" variant="success" onPress={onComplete} busy={busy} />
+        <Button title="Dersi tamamla" icon="checkmark-circle-outline" variant="success" onPress={onComplete} busy={busy} />
       )}
 
       <SectionHeader title={`Kartlar · ${known}/${cards.length} biliniyor`} />
@@ -149,14 +162,14 @@ export default function LessonScreen() {
             <View style={styles.cardTop}>
               <View style={styles.flex}>
                 <Heading>{c.front}</Heading>
-                {c.phonetic ? <Label>{c.phonetic}</Label> : null}
+                {c.phonetic ? <Caption>{c.phonetic}</Caption> : null}
               </View>
               <FavoriteButton active={favCards.has(c.id)} onPress={() => onToggleCard(c.id)} label={`${c.front} kartını kaydet`} />
             </View>
             <Heading color={colors.accent}>{c.back}</Heading>
             {c.detail ? <Body>{c.detail}</Body> : null}
             {c.example ? <Body style={styles.italic}>{`“${c.example}”`}</Body> : null}
-            {st ? <Badge text={st.lastResult === 'known' ? 'Biliyorum' : 'Tekrar edilecek'} color={st.lastResult === 'known' ? colors.success : colors.accent} /> : null}
+            {st ? <Badge text={st.lastResult === 'known' ? 'Biliyorum' : 'Tekrar edilecek'} color={st.lastResult === 'known' ? colors.success : colors.warning} /> : null}
           </Card>
         );
       })}
@@ -166,6 +179,9 @@ export default function LessonScreen() {
 
 const styles = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  crumb: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
+  bold: { fontWeight: '700' },
+  goal: { flexDirection: 'row', gap: 10, borderRadius: 16, padding: 14 },
   section: { gap: 6 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   center: { textAlign: 'center' },
