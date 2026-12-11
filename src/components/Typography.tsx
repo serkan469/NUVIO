@@ -5,6 +5,7 @@ import { font } from '@/theme/tokens';
 
 type Props = { children: ReactNode; style?: TextStyle; color?: string; numberOfLines?: number; selectable?: boolean };
 
+/** Sayfa başlığı */
 export function Title({ children, style, color, numberOfLines }: Props) {
   const { colors } = useAppTheme();
   return (
@@ -14,6 +15,17 @@ export function Title({ children, style, color, numberOfLines }: Props) {
   );
 }
 
+/** Bölüm başlığı */
+export function Section({ children, style, color, numberOfLines }: Props) {
+  const { colors } = useAppTheme();
+  return (
+    <Text accessibilityRole="header" numberOfLines={numberOfLines} style={[font.section, { color: color ?? colors.text }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+/** Kart başlığı */
 export function Heading({ children, style, color, numberOfLines }: Props) {
   const { colors } = useAppTheme();
   return (
@@ -32,7 +44,17 @@ export function Body({ children, style, color, numberOfLines, selectable }: Prop
   );
 }
 
-/** Küçük, büyük harfli, monospace etiket */
+/** Yardımcı metin */
+export function Caption({ children, style, color, numberOfLines }: Props) {
+  const { colors } = useAppTheme();
+  return (
+    <Text numberOfLines={numberOfLines} style={[font.caption, { color: color ?? colors.text2 }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+/** Küçük, büyük harfli etiket */
 export function Label({ children, style, color, numberOfLines }: Props) {
   const { colors } = useAppTheme();
   return (

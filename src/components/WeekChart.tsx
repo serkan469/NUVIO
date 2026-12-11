@@ -15,9 +15,9 @@ export function WeekChart({ days }: { days: DayActivity[] }) {
           <View key={d.day} style={styles.col}>
             <Text style={[styles.count, { color: colors.text2 }]}>{d.count || ''}</Text>
             <View style={[styles.track, { backgroundColor: colors.surface2 }]}>
-              <View style={{ height: `${(d.count / max) * 100}%`, backgroundColor: today ? colors.accent : colors.primary, borderRadius: 6 }} />
+              <View style={{ height: `${(d.count / max) * 100}%`, backgroundColor: today ? colors.primary : colors.accentSoft, borderRadius: 8 }} />
             </View>
-            <Label color={today ? colors.text : undefined}>{d.label}</Label>
+            <Label color={today ? colors.primary : undefined}>{d.label}</Label>
           </View>
         );
       })}
@@ -29,5 +29,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
   col: { flex: 1, alignItems: 'center', gap: 6 },
   count: { fontSize: 11, fontWeight: '700', minHeight: 14 },
-  track: { width: '100%', height: 90, borderRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
+  track: { width: '100%', height: 90, borderRadius: 8, justifyContent: 'flex-end', overflow: 'hidden' },
 });

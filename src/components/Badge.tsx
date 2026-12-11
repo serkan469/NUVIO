@@ -8,14 +8,14 @@ export function Badge({ text, color, filled }: { text: string; color?: string; f
   const c = color ?? colors.text2;
   return (
     <View style={[styles.badge, { borderColor: c, backgroundColor: filled ? c : 'transparent' }]}>
-      <Text style={[styles.text, { color: filled ? '#FFFFFF' : c }]}>{text.toLocaleUpperCase('tr')}</Text>
+      <Text style={[styles.text, { color: filled ? colors.onInk : c }]}>{text.toLocaleUpperCase('tr')}</Text>
     </View>
   );
 }
 
 export function LevelBadge({ level }: { level: Level }) {
   const { colors } = useAppTheme();
-  const color = level === 'beginner' ? colors.success : level === 'intermediate' ? colors.primary : colors.accent;
+  const color = level === 'beginner' ? colors.success : level === 'intermediate' ? colors.info : colors.primary;
   return <Badge text={LEVEL_LABEL[level]} color={color} />;
 }
 

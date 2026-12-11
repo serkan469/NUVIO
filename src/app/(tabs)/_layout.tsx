@@ -25,7 +25,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           key={t.name}
           name={t.name}
-          options={{ title: t.title, tabBarIcon: ({ color }) => <TabIcon name={t.icon} color={String(color ?? colors.text2)} /> }}
+          options={{ title: t.title, tabBarIcon: ({ color, focused }) => <TabIcon name={t.icon} focused={focused} color={String(color ?? colors.text2)} /> }}
         />
       ))}
     </Tabs>

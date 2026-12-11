@@ -1,32 +1,45 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
-import { Label } from './Typography';
+import { light } from '@/theme/tokens';
+import { Icon } from './Icon';
 
-/** Açık kitap işareti + LEXICON yazısı (yerel uygulamalardaki başlıkla aynı) */
-export function LogoHeader() {
-  const { colors, isDark } = useAppTheme();
+/**
+ * Nuvio işareti: mor yuvarlatılmış kare, beyaz açık kitap ve sıcak sarı parıltı.
+ * Geçici sürüm: son aşamada vektör (SVG) logo, uygulama ikonu ve açılış ekranıyla değiştirilecek.
+ */
+export function BrandMark({ size = 40 }: { size?: number }) {
+  return (
+    <View
+      accessible
+      accessibilityLabel="Nuvio"
+      style={[styles.mark, { width: size, height: size, borderRadius: size * 0.28, backgroundColor: light.primary }]}
+    >
+      <Icon name="book" size={size * 0.56} color="#FFFFFF" />
+      <View style={[styles.spark, { top: size * 0.08, right: size * 0.1 }]}>
+        <Icon name="sparkles" size={size * 0.32} color={light.gold} />
+      </View>
+    </View>
+  );
+}
+
+/** İşaret + "Nuvio" yazısı; slogan isteğe bağlı */
+export function LogoHeader({ slogan = true, size = 40 }: { slogan?: boolean; size?: number }) {
+  const { colors } = useAppTheme();
   return (
     <View style={styles.row}>
-      {/* Koyu temada siyah sayfa kaybolmasın diye açık zemin */}
-      <View style={[styles.markBox, isDark && { backgroundColor: '#F6F5F0' }]}>
-        <Image source={require('../../assets/logo-mark.png')} style={styles.mark} accessibilityIgnoresInvertColors />
-      </View>
-      <View style={styles.texts}>
-        <Text style={[styles.word, { color: colors.text }]}>LEXICON</Text>
-        <View style={[styles.badge, { backgroundColor: colors.surface2 }]}>
-          <Label>LEARN ANYTHING</Label>
-        </View>
+      <BrandMark size={size} />
+      <View>
+        <Text style={[styles.word, { color: colors.text, fontSize: size * 0.62 }]}>Nuvio</Text>
+        {slogan ? <Text style={[styles.slogan, { color: colors.text2 }]}>Keşfet • Öğren • Geliş</Text> : null}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  markBox: { borderRadius: 12, padding: 2 },
-  mark: { width: 48, height: 48 },
-  texts: { gap: 4, alignItems: 'flex-start' },
-  word: { fontSize: 26, fontWeight: '900', letterSpacing: 4 },
-  badge: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  mark: { alignItems: 'center', justifyContent: 'center' },
+  spark: { position: 'absolute' },
+  word: { fontWeight: '800', letterSpacing: -0.5 },
+  slogan: { fontSize: 12, fontWeight: '600', marginTop: -1 },
 });

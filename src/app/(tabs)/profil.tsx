@@ -61,7 +61,7 @@ export default function ProfileScreen() {
     try {
       const r = await applyReminder(enabled, time);
       if (r === 'denied') {
-        Alert.alert('Bildirim izni yok', 'Hatırlatma için cihaz ayarlarından LEXICON bildirimlerine izin vermelisin.');
+        Alert.alert('Bildirim izni yok', 'Hatırlatma için cihaz ayarlarından Nuvio bildirimlerine izin vermelisin.');
         await save({ reminderEnabled: false });
       } else if (r === 'unsupported') {
         Alert.alert('Desteklenmiyor', 'Bu platformda hatırlatma bildirimi kullanılamıyor.');
@@ -79,7 +79,7 @@ export default function ProfileScreen() {
     <Screen>
       <LogoHeader />
       <Title>Profil</Title>
-      <Body>LEXICON hesap gerektirmez. Tüm tercihlerin ve ilerlemen yalnızca bu cihazda saklanır.</Body>
+      <Body>Nuvio hesap gerektirmez. Tüm tercihlerin ve ilerlemen yalnızca bu cihazda saklanır.</Body>
 
       <SectionHeader title="Görünüm" />
       <ChipRow options={THEMES} value={preference} onChange={setPreference} />

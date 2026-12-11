@@ -1,4 +1,6 @@
-# LEXICON (Expo) — genel amaçlı öğrenme uygulaması
+# Nuvio (Expo) — genel amaçlı öğrenme uygulaması
+
+*Keşfet • Öğren • Geliş.* Eski adı LEXICON (Expo). Tasarım sistemi "Soft Purple": renkler, boşluklar ve yazı ölçüleri `src/theme/tokens.ts` dosyasında; ikonlar tek aile (Ionicons). Uygulama kimliği (`com.serkan469.lexicon.expo`) ve veritabanı dosyası (`lexicon.db`) kullanıcı verisi korunsun diye değişmedi.
 
 React Native + Expo SDK 58 + TypeScript + Expo Router + Expo SQLite. Hedef: iOS ve Android. Tamamen çevrimdışı çalışır.
 
@@ -75,6 +77,7 @@ Ekranlar veritabanına doğrudan SQL yazmaz; her şey `services/` üzerinden ge�
 | expo-sqlite | Yerel veritabanı |
 | expo-notifications | Günlük hatırlatma (yalnızca yerel bildirim; push sunucusu yok) |
 | expo-status-bar | Açık/koyu temada durum çubuğu |
+| @expo/vector-icons | Tek ve tutarlı ikon ailesi (Ionicons); Expo Go'da hazır gelir |
 | *(geliştirme)* typescript, @types/react, @types/node | Tip kontrolü |
 | *(geliştirme)* eslint 9, eslint-config-expo | `expo lint`. ESLint 10, Expo yapılandırmasındaki React eklentisiyle henüz uyumsuz olduğu için 9'da tutuldu. |
 | *(geliştirme)* tsx | Testlerin TypeScript dosyalarını doğrudan çalıştırması |

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { radius, softShadow, space } from '@/theme/tokens';
 
 interface Props {
   children: ReactNode;
@@ -10,17 +10,17 @@ interface Props {
   accessibilityLabel?: string;
 }
 
-/** LEXICON kart yüzeyi: beyaz zemin, 1px ince kenar, 24px köşe */
+/** Nuvio kart yüzeyi: beyaz zemin, ince lavanta kenar, 20px köşe, yumuşak gölge */
 export function Card({ children, onPress, style, accessibilityLabel }: Props) {
-  const { colors } = useAppTheme();
-  const base = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style];
+  const { colors, isDark } = useAppTheme();
+  const base = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }, softShadow(colors.shadow, isDark), style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [...base, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [...base, pressed && styles.pressed]}
     >
       {children}
     </Pressable>
@@ -28,5 +28,6 @@ export function Card({ children, onPress, style, accessibilityLabel }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.xl, borderWidth: 1, padding: space.xl, gap: space.sm },
+  card: { borderRadius: radius.xl, borderWidth: 1, padding: space.lg, gap: space.sm },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
 });

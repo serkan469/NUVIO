@@ -6,7 +6,7 @@ import { MIGRATIONS, USER_TABLES } from '@/db/schema';
 import type { Db } from '@/db/types';
 
 export interface UserDataExport {
-  app: 'LEXICON';
+  app: 'Nuvio';
   schemaVersion: number;
   exportedAt: string;
   tables: Record<string, unknown[]>;
@@ -17,7 +17,7 @@ export async function exportUserData(db: Db, now: number = Date.now()): Promise<
   const tables: Record<string, unknown[]> = {};
   for (const t of USER_TABLES) tables[t] = await db.getAllAsync<unknown>(`SELECT * FROM ${t}`, []);
   const customCards = await db.getAllAsync<unknown>('SELECT id, front, back, detail, example, created_at FROM flashcards WHERE is_custom = 1', []);
-  return { app: 'LEXICON', schemaVersion: MIGRATIONS.length, exportedAt: new Date(now).toISOString(), tables, customCards };
+  return { app: 'Nuvio', schemaVersion: MIGRATIONS.length, exportedAt: new Date(now).toISOString(), tables, customCards };
 }
 
 export async function getUserDataSummary(db: Db): Promise<Record<string, number>> {

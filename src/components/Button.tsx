@@ -1,8 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
+import { Icon, type IconName } from './Icon';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'light';
 
 interface Props {
   title: string;
@@ -11,31 +12,35 @@ interface Props {
   disabled?: boolean;
   busy?: boolean;
   style?: ViewStyle;
+  /** Yazının sağında gösterilen ikon */
+  icon?: IconName;
   /** Erişilebilirlik için ek açıklama */
   hint?: string;
 }
 
-/** LEXICON düğmesi: dolgulu (birincil), çerçeveli (ikincil), yazı (ghost), tehlike ve başarı */
-export function Button({ title, onPress, variant = 'primary', disabled, busy, style, hint }: Props) {
+/** Nuvio düğmesi: mor dolgu (birincil), çerçeveli (ikincil), yazı (ghost), tehlike, başarı ve mor zemin üstü (light) */
+export function Button({ title, onPress, variant = 'primary', disabled, busy, style, icon, hint }: Props) {
   const { colors } = useAppTheme();
   const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
-    primary: { bg: colors.text, fg: colors.onInk, border: colors.text },
+    primary: { bg: colors.primary, fg: colors.onInk, border: colors.primary },
     secondary: { bg: colors.card, fg: colors.text, border: colors.border },
     ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
-    danger: { bg: colors.danger, fg: '#FFFFFF', border: colors.danger },
-    success: { bg: colors.success, fg: '#FFFFFF', border: colors.success },
+    danger: { bg: colors.danger, fg: colors.onInk, border: colors.danger },
+    success: { bg: colors.success, fg: colors.onInk, border: colors.success },
+    light: { bg: '#FFFFFF', fg: '#4C1D95', border: '#FFFFFF' },
   };
   const p = palette[variant];
   const off = disabled || busy;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityHint={hint}
       accessibilityState={{ disabled: off, busy }}
       onPress={off ? undefined : onPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: p.bg, borderColor: p.border, opacity: off ? 0.45 : pressed ? 0.8 : 1 },
+        { backgroundColor: p.bg, borderColor: p.border, opacity: off ? 0.45 : pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -44,13 +49,14 @@ export function Button({ title, onPress, variant = 'primary', disabled, busy, st
         <Text style={[styles.text, { color: p.fg }]} numberOfLines={1}>
           {title}
         </Text>
+        {icon ? <Icon name={icon} size={17} color={p.fg} /> : null}
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 50, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 20, justifyContent: 'center', flexGrow: 1 },
+  base: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 18, justifyContent: 'center', flexGrow: 1 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  text: { fontSize: 15, fontWeight: '800', letterSpacing: 0.3 },
+  text: { fontSize: 15, fontWeight: '700' },
 });

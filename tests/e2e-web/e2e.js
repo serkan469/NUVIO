@@ -1,4 +1,4 @@
-// Web üzerinde uçtan uca gezinme testi (LEXICON Expo). Ekran görüntüleri shots/ altına.
+// Web üzerinde uçtan uca gezinme testi (Nuvio Expo). Ekran görüntüleri shots/ altına.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -40,10 +40,14 @@ function check(name, ok, info = '') {
   try {
     // 1) Açılış + Ana sayfa
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    check('uygulama açılıyor, içerik yükleniyor', await hasText('GÜNLÜK HEDEF', 90000));
+    check('uygulama açılıyor, içerik yükleniyor', await hasText('Günlük hedef', 90000));
+    check('ana sayfa: Nuvio başlığı ve karşılama', (await hasText('Nuvio')) && (await hasText('Bugün ne öğrenmek istersin?')));
     check('ana sayfa: kategoriler', (await hasText('Yabancı Diller')) && (await hasText('Kişisel Gelişim')));
-    check('ana sayfa: günün içeriği', await hasText('GÜNÜN İÇERİĞİ'));
-    check('ana sayfa: öneriler', await hasText('SANA ÖNERİLENLER'));
+    check('ana sayfa: ilk kullanımda günün dersi', await hasText('Başlamak için günün dersi'));
+    check('ana sayfa: hızlı eylemler', (await hasText('Kart Çalış')) && (await hasText('Test Çöz')) && (await hasText('Tekrar Et')));
+    check('ana sayfa: günün önerisi', await hasText('Günün önerisi'));
+    check('ana sayfa: haftalık ilerleme boş durumu', await hasText('Bu hafta henüz çalışmadın'));
+    check('ana sayfa: son etkinlikler boş durumu', await hasText('Henüz tamamlanan bir ders ya da test yok'));
     await shot('01-ana-sayfa');
 
     // 2) Kategori → alt kategori → ders
@@ -145,7 +149,13 @@ function check(name, ok, info = '') {
     await click('Favori dersler');
     check('kalıcılık: favori ders duruyor', await hasText('Makine öğrenmesinin üç türü'));
     await page.goto(BASE + '/');
-    check('kalıcılık: ana sayfa günlük hedef 20', await hasText('/ 20 kart', 20000));
+    check('kalıcılık: ana sayfa günlük hedef 20', await hasText('Bugün 20 kart tekrar et', 20000));
+    check('ana sayfa: seri gösteriliyor', await hasText('1 gün'));
+    check('ana sayfa: son etkinliklerde ders ve test', (await hasText('Ders tamamlandı')) && (await hasText('doğru')));
+    check('ana sayfa: haftalık etkinlik sayısı', await hasText('Bu hafta'));
+    await shot('13-ana-sayfa-dolu');
+    await click('Kart Çalış', { exact: true });
+    check('hızlı eylem: Kart Çalış kart ekranını açar', await hasText('KART 1 /', 20000));
     await shot('13-ana-sayfa-koyu');
 
     // 11) Bulunamadı

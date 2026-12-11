@@ -16,7 +16,7 @@ export default function AboutScreen() {
         <Label>{`SÜRÜM ${version} · İÇERİK ${meta.version}`}</Label>
         <Heading>Her gün biraz öğren</Heading>
         <Body>
-          LEXICON; dil, teknoloji, genel kültür ve kişisel gelişim konularında kısa dersler, çevrilebilir kartlar ve testler sunan çevrimdışı bir öğrenme
+          Nuvio; dil, teknoloji, genel kültür ve kişisel gelişim konularında kısa dersler, çevrilebilir kartlar ve testler sunan çevrimdışı bir öğrenme
           uygulamasıdır.
         </Body>
       </Card>

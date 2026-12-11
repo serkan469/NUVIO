@@ -40,7 +40,7 @@ export async function applyReminder(enabled: boolean, time: string): Promise<Rem
   }
   const [hour, minute] = time.split(':').map(Number);
   await scheduleNotificationAsync({
-    content: { title: 'LEXICON', body: 'Bugünkü kartların seni bekliyor. Birkaç dakika ayırmaya ne dersin?' },
+    content: { title: 'Nuvio', body: 'Bugünkü kartların seni bekliyor. Birkaç dakika ayırmaya ne dersin?' },
     trigger: { type: SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },
   });
   return 'scheduled';

@@ -402,7 +402,7 @@ describe('kalıcılık ve veri yönetimi', () => {
     await createCustomCard(ctx.db, { front: 'a', back: 'b' }, T0);
     await updateSettings(ctx.db, { theme: 'light' });
     const exp = await exportUserData(ctx.db, T0);
-    assert.equal(exp.app, 'LEXICON');
+    assert.equal(exp.app, 'Nuvio');
     assert.equal(exp.tables.favorites.length, 1);
     assert.equal(exp.customCards.length, 1);
     await resetUserData(ctx.db);

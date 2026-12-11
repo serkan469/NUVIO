@@ -15,10 +15,11 @@ import { getCategoryProgress, getCompletedTopics, getStats } from '@/services/pr
 import { getQuizHistory } from '@/services/quiz';
 import { relativeTime } from '@/services/text';
 import { useAppTheme } from '@/theme/ThemeProvider';
+import { categoryStyle } from '@/theme/tokens';
 
 /** İlerleme: istatistikler, haftalık çalışma, kategori ilerlemesi, tamamlanan konular, test geçmişi */
 export default function ProgressScreen() {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const q = useDbQuery(async (db) => {
     const [stats, cats, topics, quizzes] = await Promise.all([getStats(db), getCategoryProgress(db), getCompletedTopics(db), getQuizHistory(db, 10)]);
     return { stats, cats, topics, quizzes };
@@ -70,7 +71,7 @@ export default function ProgressScreen() {
             <Heading>{c.title}</Heading>
             <Label>{`${c.completed}/${c.total}`}</Label>
           </View>
-          <ProgressBar value={c.total ? c.completed / c.total : 0} color={c.color === '#141413' ? colors.text : c.color} height={6} />
+          <ProgressBar value={c.total ? c.completed / c.total : 0} color={categoryStyle(c.categoryId, isDark).color} height={6} />
         </Card>
       ))}
 

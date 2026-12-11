@@ -36,7 +36,7 @@ export default function PrivacyScreen() {
     setBusy('export');
     try {
       const data = await exportUserData(db);
-      await Share.share({ title: 'LEXICON verilerim', message: JSON.stringify(data, null, 2) });
+      await Share.share({ title: 'Nuvio verilerim', message: JSON.stringify(data, null, 2) });
     } catch (e) {
       Alert.alert('Dışa aktarılamadı', e instanceof Error ? e.message : String(e));
     } finally {
@@ -78,7 +78,7 @@ export default function PrivacyScreen() {
       <Card>
         <Heading>Verilerin nerede?</Heading>
         <Body>
-          LEXICON hesap, reklam ya da analiz aracı kullanmaz ve internete veri göndermez. İlerlemen, favorilerin, test sonuçların ve ayarların yalnızca bu
+          Nuvio hesap, reklam ya da analiz aracı kullanmaz ve internete veri göndermez. İlerlemen, favorilerin, test sonuçların ve ayarların yalnızca bu
           cihazdaki yerel veritabanında (SQLite) tutulur. Uygulamayı silersen bu veriler de silinir.
         </Body>
         <Body>Günlük hatırlatma, yalnızca açarsan ve izin verirsen cihazın kendi bildirim sistemiyle planlanır.</Body>
