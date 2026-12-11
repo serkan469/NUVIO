@@ -1,0 +1,6 @@
+[
+  { "id": "en-daily", "categoryId": "languages", "title": "Günlük İngilizce", "description": "Her gün kullanılan kelime ve kalıplar", "order": 1 },
+  { "id": "tech-mis", "categoryId": "technology", "title": "Bilgi Sistemleri", "description": "YBS temel kavramları", "order": 1 },
+  { "id": "culture-science", "categoryId": "culture", "title": "Bilim Tarihi", "description": "Dünyayı değiştiren buluşlar", "order": 1 },
+  { "id": "growth-focus", "categoryId": "growth", "title": "Odaklanma", "description": "Dikkat ve zaman yönetimi", "order": 1 }
+]

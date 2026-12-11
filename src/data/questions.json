@@ -1,0 +1,5 @@
+[
+  { "id": "q-1", "lessonId": "en-daily-1", "prompt": "\"Errand\" ne demek?", "choices": ["Randevu", "Ufak iş", "Fiş", "Program"], "answerIndex": 1 },
+  { "id": "q-2", "lessonId": "tech-mis-1", "prompt": "İşlenmemiş ham gerçeklere ne denir?", "choices": ["Bilgi", "Bilgelik", "Veri", "Birikim"], "answerIndex": 2, "explanation": "Veri (data) tek başına anlam taşımaz." },
+  { "id": "q-3", "lessonId": "growth-focus-1", "prompt": "Sık bağlam değiştirmenin etkisi nedir?", "choices": ["Odak artar", "Yeniden odaklanma süresi eklenir", "Etkisi yok", "Hafıza güçlenir"], "answerIndex": 1 }
+]

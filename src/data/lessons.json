@@ -1,0 +1,28 @@
+[
+  {
+    "id": "en-daily-1", "topicId": "en-daily", "title": "Gün içinde", "summary": "Randevu, program ve ufak işler", "minutes": 3,
+    "cards": [
+      { "kind": "word", "id": "w-appointment", "term": "Appointment", "phonetic": "/əˈpɔɪntmənt/", "meaning": "Randevu", "example": "I have a dentist appointment at four." },
+      { "kind": "word", "id": "w-errand", "term": "Errand", "phonetic": "/ˈɛrənd/", "meaning": "Ufak iş, ayak işi", "example": "I need to run a few errands after lunch." }
+    ]
+  },
+  {
+    "id": "tech-mis-1", "topicId": "tech-mis", "title": "Veri, bilgi, bilgelik", "summary": "DIKW piramidi", "minutes": 4,
+    "cards": [
+      { "kind": "fact", "id": "f-dikw", "title": "DIKW piramidi", "body": "Veri (data) işlenince bilgiye (information), deneyimle birleşince birikime (knowledge), doğru uygulanınca bilgeliğe (wisdom) dönüşür." },
+      { "kind": "word", "id": "w-data", "term": "Data", "phonetic": "/ˈdeɪtə/", "meaning": "Veri", "example": "Raw data is cleaned before analysis." }
+    ]
+  },
+  {
+    "id": "culture-science-1", "topicId": "culture-science", "title": "Matbaa", "summary": "Bilginin çoğaltılması", "minutes": 2,
+    "cards": [
+      { "kind": "fact", "id": "f-press", "title": "Hareketli harf", "body": "15. yüzyılda yaygınlaşan hareketli harfli baskı, kitapları hızla ve ucuza çoğaltarak bilginin yayılmasını hızlandırdı." }
+    ]
+  },
+  {
+    "id": "growth-focus-1", "topicId": "growth-focus", "title": "Tek işe odaklan", "summary": "Çoklu görevin bedeli", "minutes": 2,
+    "cards": [
+      { "kind": "fact", "id": "f-focus", "title": "Bağlam değiştirme", "body": "İşler arasında sık geçiş yapmak, her dönüşte yeniden odaklanma süresi ekler; kısa ve kesintisiz çalışma blokları daha verimlidir." }
+    ]
+  }
+]
