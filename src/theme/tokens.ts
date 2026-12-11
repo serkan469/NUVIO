@@ -10,6 +10,7 @@ export interface Palette {
   accent: string;
   border: string;
   success: string;
+  danger: string;
 }
 
 export const light: Palette = {
@@ -22,7 +23,8 @@ export const light: Palette = {
   primary: '#0044FF',
   accent: '#FF4500',
   border: '#E2E0D8',
-  success: '#1DB954',
+  success: '#1A9E4B',
+  danger: '#D92D20',
 };
 
 export const dark: Palette = {
@@ -36,6 +38,7 @@ export const dark: Palette = {
   accent: '#FF6A2B',
   border: '#34332F',
   success: '#1DB954',
+  danger: '#F97066',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
